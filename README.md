@@ -32,14 +32,6 @@ C:\flutter\bin\flutter.bat pub get
 .\start-local.bat
 ```
 
-Reference frontend:
-
-```bat
-cd frontendref
-C:\flutter\bin\flutter.bat pub get
-.\start-local.bat
-```
-
 Default local URLs:
 
 - Frontend: `http://127.0.0.1:3000`
@@ -55,5 +47,4 @@ deployment instructions and troubleshooting, read `frontend/README.md`.
 ## Project status
 
 - Current product and outstanding decisions: `docs/PROJECT_STATUS.md`
-- Completed backend phase record: `bd_phase.md`
 - Backend setup and API reference: `backend/README.md`

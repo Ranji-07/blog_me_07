@@ -157,7 +157,7 @@ class _ContactKeyboard extends StatelessWidget {
               colors: [Colors.white, Colors.white, Colors.transparent],
               stops: [0, .65, 1],
             ).createShader(bounds),
-            child: Image.asset('assets/about_keyboard_orange.png',
+            child: Image.asset('assets/about_keyboard_orange.jpg',
                 fit: BoxFit.contain, excludeFromSemantics: true),
           )),
         ),

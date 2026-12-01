@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ranji-07.github.io/blog_me_07/sitemap.xml

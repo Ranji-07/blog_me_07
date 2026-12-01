@@ -15,7 +15,7 @@ content edit requires a new web build and GitHub Pages deployment.
 | `contact` | `email`, `phone`, `location`, `social.github`, `social.linkedin`, `footer` |
 | `blog.entries` | `title`, `path`, `status`, `url` |
 
-Use `hero_background_asset: "assets/hero_portrait.png"` for the current hero.
+Use `hero_background_asset: "assets/hero_portrait.jpg"` for the current hero.
 To replace it, add your image to `assets/` and change this value. Keep the
 value relative to `frontend/`, for example `assets/my-portrait.jpg`.
 
