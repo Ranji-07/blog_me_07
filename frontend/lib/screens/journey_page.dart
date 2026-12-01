@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:portfolio/common/loading/section_skeletons.dart';
+import 'package:portfolio/common/widgets/section_load_error.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
 import 'package:portfolio/models/journey_content.dart';
@@ -89,24 +90,24 @@ class _JourneyPageState extends State<JourneyPage> {
   @override
   Widget build(BuildContext context) {
     if (!_ownsRenderSlot) return const SizedBox.shrink();
-    final t = AppTheme.of(context);
     final mobile = Responsive.isMobile(context);
     return Padding(
       // Clears the floating brand and navigation before the timeline begins.
+      // The mobile bottom is flush so the Contact heading stays close.
       padding: EdgeInsets.fromLTRB(
         mobile ? AppSpacing.md : AppSpacing.xl,
-        mobile ? 96 : 112,
+        mobile ? 32 : 112,
         mobile ? AppSpacing.md : AppSpacing.xl,
-        AppSpacing.xxl,
+        mobile ? 0 : AppSpacing.xxl,
       ),
       child: FutureBuilder<_WorkPageContent>(
         future: _contentFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text('Work content is unavailable.', style: t.body),
-            );
+            return SectionLoadError(
+                message: 'Work content is unavailable.',
+                onRetry: () => setState(
+                    () => _contentFuture = _load(widget.cachedContent)));
           }
           if (!snapshot.hasData) {
             return const WorkSectionSkeleton();

@@ -15,6 +15,12 @@ class AboutPanelController extends ChangeNotifier with WidgetsBindingObserver {
   bool closing = false;
   double handoffDelta = 0;
   VoidCallback? requestClose;
+
+  /// Supplied by the panel: true while the reading content already fits (or
+  /// has been scrolled to its end). Lets the countdown start on open and
+  /// restart after interactions, instead of depending only on a scroll that
+  /// reaches the end.
+  bool Function()? isAtEnd;
   Timer? _settle;
   Timer? _countdown;
   bool _readInteraction = false;
@@ -27,11 +33,31 @@ class AboutPanelController extends ChangeNotifier with WidgetsBindingObserver {
     keepOpen = false;
     accessibleNavigation = accessible;
     _readInteraction = false;
+    _scheduleCountdownCheck();
     notifyListeners();
   }
 
   void interact() {
     cancelCountdown();
+    // A cancelled countdown is not gone: once the reader settles again at
+    // the end (or the text simply fits), the countdown restarts.
+    _scheduleCountdownCheck();
+  }
+
+  /// Re-checks after a quiet spell whether the countdown may start. Only the
+  /// biography reading area needs this: terminal panels already signal their
+  /// own end (scroll completion or the card-stack sweep), while the biography
+  /// can fit without scrolling or be left at its end after an interaction.
+  void _scheduleCountdownCheck() {
+    _settle?.cancel();
+    if (active != AboutPanelKind.biography) return;
+    _settle = Timer(const Duration(seconds: 2), () {
+      if (active != AboutPanelKind.biography) return;
+      if (closing || keepOpen || accessibleNavigation) return;
+      if (progress.value != null) return;
+      if (!(isAtEnd?.call() ?? false)) return;
+      reachedEnd();
+    });
   }
 
   void cancelCountdown() {

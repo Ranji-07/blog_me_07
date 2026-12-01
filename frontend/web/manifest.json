@@ -3,9 +3,9 @@
     "short_name": "R/07",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Ranjith V P — developer portfolio.",
+    "background_color": "#0B0A09",
+    "theme_color": "#FFA85B",
+    "description": "Ranjith V P — Cloud, Platform, and AI Engineer. Projects across AWS EKS CI/CD, Kubernetes, Flutter apps, and AI systems.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

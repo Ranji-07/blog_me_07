@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:portfolio/core/app_navigation.dart';
 import 'package:portfolio/core/app_theme.dart';
+import 'package:portfolio/core/floating_section_nav.dart';
 import 'package:portfolio/core/responsive.dart';
 import 'package:portfolio/screens/about_page.dart';
 import 'package:portfolio/screens/contact_page.dart';
@@ -87,13 +88,32 @@ class _AppShellState extends State<AppShell> {
   Future<void> _scrollTo(PortfolioSection section) async {
     final target = _sectionKeys[section]?.currentContext;
     if (target == null) return;
-    await Scrollable.ensureVisible(
-      target,
-      duration: prefersReducedMotion(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 520),
+    final box = target.findRenderObject();
+    if (box is! RenderBox || !_scrollController.hasClients) return;
+    // How far each heading sits below its section's top edge.
+    final headingOffset = switch (section) {
+      PortfolioSection.about => 48.0,
+      PortfolioSection.projects => 32.0,
+      PortfolioSection.contact => 32.0,
+      PortfolioSection.landing => 0.0,
+    };
+    // Land each section heading about 22px below the floating navigation:
+    // its safe-area top inset plus the 18px bar offset and 48px tall
+    // buttons, minus the heading's own offset inside the section.
+    final clear =
+        MediaQuery.paddingOf(context).top + 18 + 48 + 22 - headingOffset;
+    final sectionTop =
+        _scrollController.offset + box.localToGlobal(Offset.zero).dy;
+    final destination = (sectionTop - clear)
+        .clamp(0.0, _scrollController.position.maxScrollExtent);
+    if (prefersReducedMotion(context)) {
+      _scrollController.jumpTo(destination);
+      return;
+    }
+    await _scrollController.animateTo(
+      destination,
+      duration: const Duration(milliseconds: 520),
       curve: Curves.easeInOutCubic,
-      alignment: 0,
     );
   }
 
@@ -180,12 +200,10 @@ class _AppShellState extends State<AppShell> {
                   ),
                   ConstrainedBox(
                     key: _sectionKeys[PortfolioSection.contact],
-                    // Desktop keeps a viewport-tall contact section; on mobile
-                    // the landscape must stay flush with the page bottom, so
-                    // the section sizes to its content instead.
-                    constraints: isMobile
-                        ? const BoxConstraints()
-                        : BoxConstraints(minHeight: constraints.maxHeight),
+                    // The section follows its content at every size, like
+                    // mobile always has: no viewport-tall stretch, so no blank
+                    // band below the footer on desktop or tablet.
+                    constraints: const BoxConstraints(),
                     child: ContactScreen(cachedContent: _portfolioContent),
                   ),
                 ],
@@ -193,14 +211,17 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
           if (showNavigation) _BrandMark(label: brandLabel),
-          if (showNavigation && !isMobile)
-            _FloatingTopNav(
+          // Section jump links are retired (see floating_section_nav.dart):
+          // the page scrolls as one flow. The branches stay wired so flipping
+          // kSectionNavEnabled restores both bars instantly.
+          if (kSectionNavEnabled && showNavigation && !isMobile)
+            FloatingTopNav(
               current: _current,
               onSelect: _scrollTo,
               onResumeTap: _openResume,
             ),
-          if (showNavigation && isMobile)
-            _FloatingMobileNav(
+          if (kSectionNavEnabled && showNavigation && isMobile)
+            FloatingMobileNav(
               current: _current,
               onSelect: _scrollTo,
               onResumeTap: _openResume,
@@ -248,158 +269,6 @@ class _BrandMark extends StatelessWidget {
               )),
         ),
       ),
-    );
-  }
-}
-
-class _FloatingTopNav extends StatelessWidget {
-  final PortfolioSection current;
-  final ValueChanged<PortfolioSection> onSelect;
-  final VoidCallback onResumeTap;
-  const _FloatingTopNav(
-      {required this.current,
-      required this.onSelect,
-      required this.onResumeTap});
-
-  @override
-  Widget build(BuildContext context) => Positioned(
-        top: 28,
-        right: 32,
-        child: Wrap(
-          spacing: AppSpacing.xl,
-          children: [
-            _TopNavText(
-                label: 'About',
-                active: current == PortfolioSection.about,
-                onTap: () => onSelect(PortfolioSection.about)),
-            _TopNavText(
-                label: 'Work',
-                active: current == PortfolioSection.projects,
-                onTap: () => onSelect(PortfolioSection.projects)),
-            _TopNavText(
-                label: 'Contact',
-                active: current == PortfolioSection.contact,
-                onTap: () => onSelect(PortfolioSection.contact)),
-            _TopNavText(label: 'Resume', active: false, onTap: onResumeTap),
-          ],
-        ),
-      );
-}
-
-class _FloatingMobileNav extends StatelessWidget {
-  final PortfolioSection current;
-  final ValueChanged<PortfolioSection> onSelect;
-  final VoidCallback onResumeTap;
-  final bool showResumeDone;
-  const _FloatingMobileNav(
-      {required this.current,
-      required this.onSelect,
-      required this.onResumeTap,
-      required this.showResumeDone});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTheme.of(context);
-    return Positioned(
-      top: 18,
-      right: 16,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _NavIcon(
-              icon: Icons.person_outline_rounded,
-              active: current == PortfolioSection.about,
-              color: t.button,
-              onTap: () => onSelect(PortfolioSection.about)),
-          _NavIcon(
-              icon: Icons.work_outline_rounded,
-              active: current == PortfolioSection.projects,
-              color: t.button,
-              onTap: () => onSelect(PortfolioSection.projects)),
-          _NavIcon(
-              icon: Icons.mail_outline_rounded,
-              active: current == PortfolioSection.contact,
-              color: t.button,
-              onTap: () => onSelect(PortfolioSection.contact)),
-          _NavIcon(
-              customIcon: showResumeDone
-                  ? const Icon(Icons.download_done_outlined)
-                  : const Icon(Icons.article_outlined),
-              active: showResumeDone,
-              color: t.button,
-              onTap: onResumeTap),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopNavText extends StatefulWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  const _TopNavText(
-      {required this.label, required this.active, required this.onTap});
-
-  @override
-  State<_TopNavText> createState() => _TopNavTextState();
-}
-
-class _TopNavTextState extends State<_TopNavText> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTheme.of(context);
-    final highlighted = widget.active || _hovered;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: highlighted ? t.buttonSoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.full),
-        ),
-        child: TextButton(
-          onPressed: widget.onTap,
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          ),
-          child: Text(
-            widget.label,
-            style: t.label.copyWith(color: highlighted ? t.button : t.text),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavIcon extends StatelessWidget {
-  final IconData? icon;
-  final Widget? customIcon;
-  final bool active;
-  final Color color;
-  final VoidCallback onTap;
-  const _NavIcon(
-      {this.icon,
-      this.customIcon,
-      required this.active,
-      required this.color,
-      required this.onTap})
-      : assert(icon != null || customIcon != null);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTheme.of(context);
-    return IconButton(
-      onPressed: onTap,
-      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-      color: active ? color : t.text,
-      icon: customIcon ?? Icon(icon),
     );
   }
 }

@@ -38,6 +38,9 @@ class _ProjectsDeckState extends State<ProjectsDeck>
   ModalRoute<dynamic>? _sheetRoute;
   int _index = 0;
   int? _glowId;
+  // The card that currently holds keyboard focus; it keeps a persistent
+  // accent outline so keyboard activation is visible, not just functional.
+  int? _focusedId;
   bool _moving = false;
   bool _opening = false;
   bool _sheetOpen = false;
@@ -241,7 +244,7 @@ class _ProjectsDeckState extends State<ProjectsDeck>
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(
             key: _stageKey,
-            height: 414,
+            height: 378,
             child: LayoutBuilder(builder: (context, constraints) {
               final width = constraints.maxWidth;
               final extent = width * .62;
@@ -321,20 +324,30 @@ class _ProjectsDeckState extends State<ProjectsDeck>
                                     setState(() => _index = i),
                                 itemBuilder: (context, i) =>
                                     FocusableActionDetector(
+                                        autofocus: false,
+                                        onFocusChange: (hasFocus) => setState(
+                                            () => _focusedId = hasFocus
+                                                ? widget.projects[i].id
+                                                : (widget.projects[i].id ==
+                                                        _focusedId
+                                                    ? null
+                                                    : _focusedId)),
                                         shortcuts: const {
-                                      SingleActivator(LogicalKeyboardKey.enter):
-                                          ActivateIntent(),
-                                      SingleActivator(LogicalKeyboardKey.space):
-                                          ActivateIntent()
-                                    },
+                                          SingleActivator(
+                                                  LogicalKeyboardKey.enter):
+                                              ActivateIntent(),
+                                          SingleActivator(
+                                                  LogicalKeyboardKey.space):
+                                              ActivateIntent()
+                                        },
                                         actions: {
-                                      ActivateIntent:
-                                          CallbackAction<ActivateIntent>(
-                                              onInvoke: (_) {
-                                        _select(i);
-                                        return null;
-                                      })
-                                    },
+                                          ActivateIntent:
+                                              CallbackAction<ActivateIntent>(
+                                                  onInvoke: (_) {
+                                            _select(i);
+                                            return null;
+                                          })
+                                        },
                                         child: Semantics(
                                             button: true,
                                             selected: i == _index,
@@ -351,7 +364,6 @@ class _ProjectsDeckState extends State<ProjectsDeck>
                     );
                   });
             })),
-        const SizedBox(height: 24),
       ]),
     );
   }
@@ -370,7 +382,8 @@ class _ProjectsDeckState extends State<ProjectsDeck>
         glow = math.sin(_pulse.value * math.pi) * .5;
       }
     }
-    final outlined = project.id == _glowId && (_opening || glow > .01);
+    final outlined = (project.id == _glowId && (_opening || glow > .01)) ||
+        project.id == _focusedId;
     Widget card = Container(
         decoration: BoxDecoration(
             color: ProjectDeckStyle.surface,
@@ -401,7 +414,7 @@ class _ProjectsDeckState extends State<ProjectsDeck>
                           reducedMotion: _reduced)),
                   Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 16),
+                          horizontal: 14, vertical: 12),
                       decoration: const BoxDecoration(
                           border: Border(
                               top: BorderSide(
@@ -419,6 +432,20 @@ class _ProjectsDeckState extends State<ProjectsDeck>
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: ProjectDeckStyle.heading()),
+                            if (project.period.isNotEmpty ||
+                                project.association.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              if (project.period.isNotEmpty)
+                                Text(project.period,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: ProjectDeckStyle.mono(size: 10.5)),
+                              if (project.association.isNotEmpty)
+                                Text(project.association,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: ProjectDeckStyle.mono(size: 10.5)),
+                            ],
                             const SizedBox(height: 8),
                             Text(project.stackLine,
                                 maxLines: 1,

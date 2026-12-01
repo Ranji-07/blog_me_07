@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS EKS CI/CD — Showcase | Ranjith V P</title>
+  <meta name="description" content="A curated showcase of the AWS EKS CI/CD deployment work: infrastructure as code, the Jenkins pipeline, and the Kubernetes rollout, with the screenshots that document each step.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="AWS EKS CI/CD Deployment — Showcase | Ranjith V P">
+  <meta property="og:description" content="One DevOps journey in three chapters: Terraform infrastructure, the CI/CD pipeline, and the Kubernetes rollout — told through the working evidence.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/trend-rollout-final.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B0A09;
+      --surface: #131110;
+      --raised: #1B1815;
+      --text: #ECE8E2;
+      --muted: #8F8A82;
+      --accent: #FFA85B;
+      --hairline: rgba(255, 255, 255, .09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(11, 10, 9, .92);
+      position: sticky; top: 0; z-index: 5;
+    }
+    .topbar .wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 54px; gap: 12px;
+    }
+    .crumb {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .back {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; letter-spacing: .08em;
+      color: var(--text); border: 1px solid var(--hairline);
+      border-radius: 999px; padding: 7px 14px;
+      background: var(--raised); white-space: nowrap;
+    }
+    .back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    header.page { padding: 52px 0 8px; }
+    .kicker {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 14px;
+    }
+    h1 {
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-weight: 600; font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.12; margin: 0 0 14px; letter-spacing: -.01em;
+    }
+    .meta {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; color: var(--muted); margin: 0 0 22px;
+    }
+    .lede { max-width: 68ch; color: var(--text); margin: 0; }
+    .lede .dim { color: var(--muted); }
+
+    section.chapter { padding: 46px 0 8px; }
+    .chapter-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 10px;
+    }
+    h2 {
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-weight: 600; font-size: clamp(21px, 3vw, 27px);
+      margin: 0 0 14px; letter-spacing: -.005em;
+    }
+    .chapter p { max-width: 68ch; margin: 0 0 12px; }
+    .chapter .taught { color: var(--muted); }
+    .repos { margin: 18px 0 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .repo {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; color: var(--text);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 8px 14px; background: var(--raised);
+    }
+    .repo:hover { border-color: var(--accent); text-decoration: none; }
+
+    .strip {
+      position: relative; margin: 0 0 8px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    }
+    .strip-track {
+      display: flex; width: max-content;
+      animation: strip-scroll var(--strip-dur, 40s) linear infinite;
+    }
+    .strip:hover .strip-track,
+    .strip:focus-within .strip-track,
+    body.lb-open .strip-track { animation-play-state: paused; }
+    @keyframes strip-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .strip-set { display: flex; gap: 18px; padding-right: 18px; }
+    .strip-set > figure { flex: 0 0 auto; width: min(420px, 84vw); }
+    @media (prefers-reduced-motion: reduce) {
+      .strip { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; }
+      .strip-track { animation: none; }
+    }
+    figure { margin: 0; }
+    figure button.shot {
+      display: block; width: 100%; padding: 0; border: 1px solid var(--hairline);
+      border-radius: 12px; overflow: hidden; background: var(--surface);
+      cursor: zoom-in;
+    }
+    figure button.shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    figure button.shot:hover { border-color: rgba(255, 168, 91, .55); }
+    figure img {
+      display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+      background: var(--surface);
+    }
+    figcaption {
+      padding: 10px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    }
+    figcaption .proj { color: var(--text); }
+
+    footer.page {
+      margin-top: 56px; padding: 26px 0 44px;
+      border-top: 1px solid var(--hairline);
+    }
+    footer.page .wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    footer .note { font-size: 12px; color: var(--muted); margin: 0; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      background: rgba(5, 4, 3, .92);
+      padding: 22px; flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-count, .lb-close {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px; letter-spacing: .08em; color: var(--muted);
+      background: none; border: none; padding: 8px; cursor: pointer;
+    }
+    .lb-close { color: var(--text); border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 14px; }
+    .lb-close:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      min-height: 0; position: relative;
+    }
+    .lb-stage img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: var(--raised); color: var(--text);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      width: 42px; height: 42px; font-size: 17px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-prev { left: 6px; } .lb-next { right: 6px; }
+    .lb-cap { text-align: center; font-size: 12.5px; color: var(--muted); padding: 12px 0 2px; }
+    @media (max-width: 520px) { .lb-nav { width: 36px; height: 36px; font-size: 15px; } }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div class="wrap">
+      <span class="crumb">Showcase / AWS EKS CI/CD</span>
+      <a class="back" href="../../">← Back to portfolio</a>
+    </div>
+  </nav>
+
+  <header class="page">
+    <div class="wrap">
+      <p class="kicker">Project showcase</p>
+      <h1>AWS EKS CI/CD Deployment Cloud Platform Engineering</h1>
+      <p class="meta">Jun 2026 – Aug 2026 &nbsp;·&nbsp; Personal / Independent Projects</p>
+      <p class="lede">
+        This page is the working evidence of one DevOps journey, told in three chapters:
+        provisioning AWS infrastructure as code, automating the CI/CD pipeline, and delivering
+        containers to Kubernetes with a verified rollout.
+        <span class="dim">Each screenshot is a real capture from the practice sessions behind the three
+        repositories below — curated from the full build log, not staged.</span>
+      </p>
+      <div class="repos" aria-label="Project repositories">
+        <a class="repo" href="https://github.com/Ranji-07/Trend_loadblancer" target="_blank" rel="noopener">⚡ Trend_loadblancer ↗</a>
+        <a class="repo" href="https://github.com/Ranji-07/Brain-Tasks-App" target="_blank" rel="noopener">🧠 Brain-Tasks-App ↗</a>
+        <a class="repo" href="https://github.com/Ranji-07/Reactjs-E-commerce-Application" target="_blank" rel="noopener">🛒 Reactjs-E-commerce-Application ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="chapter" aria-labelledby="ch1">
+      <div class="wrap">
+        <p class="chapter-label">Chapter 01 · Infrastructure as Code</p>
+        <h2 id="ch1">Terraform VPC and EKS — the foundation</h2>
+        <p>
+          Every deployment in this journey lands on infrastructure that Terraform defines: the VPC,
+          the EKS cluster, and the Jenkins EC2 host are provisioned from code rather than by hand.
+          What was built: the AWS networking and cluster foundation that the pipeline later deploys into.
+        </p>
+        <p class="taught">
+          What it taught: infrastructure stops being a one-off setup and becomes a repeatable, reviewable
+          artefact — plan, apply, and the cluster is exactly what the configuration says.
+        </p>
+        <div class="strip" style="--strip-dur: 28s">
+          <div class="strip-track">
+            <div class="strip-set">
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: Terraform groundwork for the VPC and EKS build-out">
+                  <img src="images/trend-iac-early.jpg" alt="Early provisioning work on the Trend load balancer project: Terraform configuration for the AWS VPC and EKS cluster." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 21 Jul</span> — Terraform groundwork for the VPC and EKS build-out.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: AWS networking and EKS defined as code, Brain Tasks practice">
+                  <img src="images/brain-iac.jpg" alt="Infrastructure-as-code practice for the Brain Tasks app: AWS networking and EKS defined with Terraform." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Brain-Tasks-App · 14 Jul</span> — AWS networking and EKS defined as code.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: first Terraform session for the Brain Tasks infrastructure">
+                  <img src="images/brain-iac-early.jpg" alt="First Terraform session for the Brain Tasks app: early AWS infrastructure configuration." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Brain-Tasks-App · 13 Jul</span> — first Terraform session for the Brain Tasks infrastructure.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="ch2">
+      <div class="wrap">
+        <p class="chapter-label">Chapter 02 · CI/CD Pipeline</p>
+        <h2 id="ch2">Jenkins, versioned images, publish</h2>
+        <p>
+          The pipeline is the delivery contract: Jenkins validates the project files, builds the image,
+          tags it with a real version, and publishes it to DockerHub or Amazon ECR before anything touches
+          the cluster. Shell scripts carry the same steps for the React storefront, and CodeBuild does it
+          for the Brain Tasks app.
+        </p>
+        <p class="taught">
+          What it taught: versioned images make every deployment traceable to a build, and automating the
+          publish step removes the one machine that could build it by hand.
+        </p>
+        <div class="strip" style="--strip-dur: 56s">
+          <div class="strip-track">
+            <div class="strip-set">
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: containerizing the application with a Dockerfile">
+                  <img src="images/react-containerize.jpg" alt="Containerizing the React e-commerce application with a Dockerfile and compose configuration." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Reactjs-E-commerce · 22 Jun</span> — containerizing the application with a Dockerfile.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: scripted builds toward repeatable image publishing">
+                  <img src="images/react-publish.jpg" alt="Shell-scripted build workflow for publishing development and production images of the React application." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Reactjs-E-commerce · 24 Jun</span> — scripted builds toward repeatable image publishing.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: production image publish scripted late in the session">
+                  <img src="images/react-publish-night.jpg" alt="Scripted production image publish for the React application, late in the practice session." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Reactjs-E-commerce · 24 Jun</span> — production image publish, scripted late in the session.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: Jenkins pipeline stages for build and publish">
+                  <img src="images/trend-pipeline.jpg" alt="Jenkins pipeline running its stages: validating files, building and publishing the versioned Docker image." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 2 Aug</span> — Jenkins pipeline stages: build and publish the versioned image.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: pipeline as code with buildspec and deployment manifests">
+                  <img src="images/brain-pipeline.jpg" alt="Pipeline as code for the Brain Tasks app: CodeBuild buildspec and Kubernetes deployment manifests." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Brain-Tasks-App · 15 Jul</span> — pipeline as code: buildspec and deployment manifests.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: container registry and build outputs mid-practice">
+                  <img src="images/brain-registry.jpg" alt="Container registry and build outputs from the Brain Tasks practice: published images ready for deployment." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Brain-Tasks-App · 15 Jul</span> — container registry and build outputs, mid-practice.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="ch3">
+      <div class="wrap">
+        <p class="chapter-label">Chapter 03 · Container Delivery &amp; Kubernetes Rollout</p>
+        <h2 id="ch3">Deploy, replicas and probes, verify</h2>
+        <p>
+          Delivery ends with a declarative rollout: Kubernetes deployments carry the replicas, resource
+          limits, and readiness and liveness probes, and kubectl verifies that the rollout actually
+          reached the desired state before the work is called done.
+        </p>
+        <p class="taught">
+          What it taught: a deployment is not finished when the command exits — it is finished when the
+          rollout status, probes, and pods agree that the new version is live.
+        </p>
+        <div class="strip" style="--strip-dur: 65s">
+          <div class="strip-track">
+            <div class="strip-set">
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: EKS cluster and kubectl verification">
+                  <img src="images/trend-cluster.jpg" alt="Amazon EKS cluster resources verified with kubectl during the Trend load balancer work." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 29 Jul</span> — the EKS cluster and kubectl verification.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: late-session kubectl checks against the EKS cluster">
+                  <img src="images/trend-verify.jpg" alt="Late-session kubectl checks against the Amazon EKS cluster during the Trend load balancer work." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 29 Jul</span> — late-session kubectl checks against the EKS cluster.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: from pipeline to deployed container">
+                  <img src="images/react-deploy.jpg" alt="Deploying the containerized React application through the Jenkins and shell-script workflow." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Reactjs-E-commerce · 26 Jun</span> — from pipeline to deployed container.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: deployment status checks after the production rollout">
+                  <img src="images/react-verify.jpg" alt="Deployment status checks after the production rollout of the React application." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Reactjs-E-commerce · 26 Jun</span> — deployment status checks after the rollout.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: Kubernetes deployment practice, end to end">
+                  <img src="images/brain-deploy.jpg" alt="Kubernetes deployment practice for the Brain Tasks app: manifests applied and the workload running." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Brain-Tasks-App · 15 Jul</span> — Kubernetes deployment practice, end to end.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: health probes and rollout configuration under review">
+                  <img src="images/trend-probes.jpg" alt="Pipeline configuration with readiness and liveness probes reviewed before the final rollout." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 2 Aug</span> — health probes and rollout configuration under review.</figcaption>
+              </figure>
+              <figure>
+                <button class="shot" type="button" aria-label="Enlarge: final rollout live on EKS">
+                  <img src="images/trend-rollout-final.jpg" alt="Final verification of the Trend load balancer rollout: the application live on the Amazon EKS cluster." loading="lazy" width="1440" height="900">
+                </button>
+                <figcaption><span class="proj">Trend_loadblancer · 2 Aug</span> — final rollout: the application live on EKS.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page">
+    <div class="wrap">
+      <p class="note">Part of the portfolio of Ranjith V P · captures curated from the 2026 DevOps practice sessions.</p>
+      <a class="back" href="../../">← Back to portfolio</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lb-bar">
+      <span class="lb-count" id="lb-count">1 / 16</span>
+      <button class="lb-close" type="button" id="lb-close">Close ✕</button>
+    </div>
+    <div class="lb-stage" id="lb-stage">
+      <button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous screenshot">‹</button>
+      <img id="lb-img" src="" alt="">
+      <button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next screenshot">›</button>
+    </div>
+    <p class="lb-cap" id="lb-cap"></p>
+  </div>
+
+  <script>
+    (function () {
+      var shots = Array.prototype.slice.call(document.querySelectorAll('figure button.shot'));
+      var box = document.getElementById('lightbox');
+      var img = document.getElementById('lb-img');
+      var cap = document.getElementById('lb-cap');
+      var count = document.getElementById('lb-count');
+      var current = 0;
+      var lastFocus = null;
+
+      // Duplicate each strip's figure set so the auto-scroll loop is seamless.
+      // The copy is inert and hidden from assistive technology, and it is
+      // appended after `shots` above was collected, so the lightbox list
+      // stays exactly the authored, accessible set.
+      Array.prototype.slice.call(document.querySelectorAll('.strip')).forEach(function (strip) {
+        var set = strip.querySelector('.strip-set');
+        var dup = document.createElement('div');
+        dup.className = 'strip-set';
+        dup.setAttribute('aria-hidden', 'true');
+        dup.setAttribute('inert', '');
+        dup.innerHTML = set.innerHTML;
+        strip.querySelector('.strip-track').appendChild(dup);
+      });
+
+      function figureAt(i) { return shots[i].closest('figure'); }
+      function open(i) {
+        current = (i + shots.length) % shots.length;
+        var figure = figureAt(current);
+        var source = shots[current].querySelector('img');
+        img.src = source.src;
+        img.alt = source.alt;
+        cap.textContent = figure.querySelector('figcaption').textContent.trim();
+        count.textContent = (current + 1) + ' / ' + shots.length;
+        lastFocus = document.activeElement;
+        box.classList.add('open');
+        document.body.classList.add('lb-open');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('lb-close').focus();
+      }
+      function close() {
+        box.classList.remove('open');
+        document.body.classList.remove('lb-open');
+        document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus();
+      }
+      function step(delta) { open(current + delta); }
+
+      shots.forEach(function (button, i) {
+        button.addEventListener('click', function () { open(i); });
+      });
+      document.getElementById('lb-close').addEventListener('click', close);
+      document.getElementById('lb-prev').addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
+      document.getElementById('lb-next').addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+      box.addEventListener('click', function (e) { if (e.target === box || e.target.id === 'lb-stage') close(); });
+
+      document.addEventListener('keydown', function (e) {
+        if (!box.classList.contains('open')) return;
+        if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); close(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      });
+
+      var touchX = null;
+      var stage = document.getElementById('lb-stage');
+      stage.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+        touchX = null;
+      });
+    })();
+  </script>
+</body>
+</html>
