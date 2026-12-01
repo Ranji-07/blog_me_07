@@ -459,7 +459,7 @@ class HeroImageConfig {
   /// Override with `--dart-define=HERO_BACKGROUND_ASSET=assets/your-image.png`.
   static const String defaultBackgroundAsset = String.fromEnvironment(
     'HERO_BACKGROUND_ASSET',
-    defaultValue: 'assets/hero_portrait.png',
+    defaultValue: 'assets/hero_portrait.jpg',
   );
 }
 
@@ -737,7 +737,7 @@ class _IdentityBlockState extends State<_IdentityBlock> {
               height: avatarSize,
               child: widget.avatarUrl == null
                   ? Image.asset(
-                      'assets/WhatsApp Image 2025-05-20 at 09.54.48_af8a40f8.jpg',
+                      'assets/profile_avatar.jpg',
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) =>
                           _AvatarFallback(initials: initials),
@@ -746,7 +746,7 @@ class _IdentityBlockState extends State<_IdentityBlock> {
                       widget.avatarUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/WhatsApp Image 2025-05-20 at 09.54.48_af8a40f8.jpg',
+                        'assets/profile_avatar.jpg',
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             _AvatarFallback(initials: initials),

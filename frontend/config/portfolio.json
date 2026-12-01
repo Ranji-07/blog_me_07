@@ -19,7 +19,7 @@
     ],
     "availability": "open",
     "available_for_work": true,
-    "profile_image": "assets/WhatsApp Image 2025-05-20 at 09.54.48_af8a40f8.jpg",
+    "profile_image": "assets/profile_avatar.jpg",
     "resume": "assets/V_P_Ranjith_resume.pdf",
     "about_me": [
       "Software Development Engineer with 2+ years of experience building AI-integrated production systems, Python-based data pipelines, and cloud infrastructure on AWS. Experienced in LLM integration, medical data analytics, and deploying containerized applications using Kubernetes, Terraform, and Jenkins CI/CD.",
@@ -104,7 +104,7 @@
     },
     "visible": true,
     "status": "published",
-    "hero_background_asset": "assets/hero_portrait.png"
+    "hero_background_asset": "assets/hero_portrait.jpg"
   },
   "projects": {
     "projects": [

@@ -1,6 +1,6 @@
 # Portfolio project status
 
-Last reviewed: 2026-10-13
+Last reviewed: 2026-12-01
 
 ## Latest portfolio refinement
 
@@ -13,11 +13,20 @@ Last reviewed: 2026-10-13
 - Rebuilt the desktop and tablet skills area as a floating technology cloud
   beside an interactive terminal inventory. The mobile Apple Watch-style
   technology explorer remains separate.
-- Updated the Work area to use its project and blog workspace presentation,
-  including its temporary in-progress overlay.
+- Updated the Work area to use its project and blog workspace presentation
+  (the temporary in-progress overlay has since been retired).
 - Updated the contact and resume overlays, including the static-site email
   handoff and the paper-based resume interaction.
 - Added the current resume PDF and local portfolio assets.
+- Rebuilt the Journey timeline as a dotted curve with icon nodes and a
+  floating glass detail card (hover on web, tap on mobile).
+- Replaced the About core stack list with an icon-only grid that reveals
+  brand colours and a name tooltip on hover, focus, or tap.
+- Reworked the AWS EKS showcase page with 16 evidence images in
+  auto-scrolling strips and a keyboard-friendly lightbox.
+- Added a loading splash, social preview card, robots.txt, sitemap.xml, a
+  404 fallback, and frontend smoke tests; the Pages workflow now runs
+  analyze and test on a pinned Flutter version.
 
 ### Pending
 
@@ -46,7 +55,9 @@ not require FastAPI at runtime.
 
 The Pages workflow builds successfully. It was updated to use a unique
 `portfolio-site` artifact after GitHub reported two artifacts named
-`github-pages`. Confirm one successful Pages deployment before treating the
+`github-pages`. It pins Flutter 3.35.4, caches packages, runs
+`flutter analyze` and `flutter test` before building, and ships a `404.html`
+fallback. Confirm one successful Pages deployment before treating the
 address above as live.
 
 ## Backend and admin

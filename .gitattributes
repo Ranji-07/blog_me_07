@@ -1,0 +1,12 @@
+# Keep line endings consistent (LF) and stop the CRLF warnings on Windows.
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.blend binary
+*.db binary
