@@ -3,7 +3,6 @@ import 'package:portfolio/common/widgets/escape_dismiss.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
 import 'package:portfolio/models/project.dart';
-import 'package:portfolio/screens/widgets/work/work_in_progress_overlay.dart';
 import 'projects/project_deck_style.dart';
 import 'projects/project_detail_sheet.dart';
 import 'projects/projects_deck.dart';
@@ -146,12 +145,12 @@ class _TerminalFrame extends StatelessWidget {
               ],
             ),
           ),
-          WorkInProgressOverlay(
-            visible: true,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: child,
-            ),
+          // The detail views are designed now, so the terminals are
+          // interactive: project rows open the rich detail dialog and blog
+          // rows show their publish status.
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: child,
           ),
         ],
       ),
@@ -374,7 +373,24 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: ProjectDeckStyle.hairline),
         ),
-        title: Text(project.title, style: ProjectDeckStyle.heading(size: 20)),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(project.title, style: ProjectDeckStyle.heading(size: 20)),
+            if (project.period.isNotEmpty || project.association.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  [
+                    if (project.period.isNotEmpty) project.period,
+                    if (project.association.isNotEmpty) project.association,
+                  ].join('  ·  '),
+                  style: ProjectDeckStyle.mono(size: 11),
+                ),
+              ),
+          ],
+        ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: SingleChildScrollView(
@@ -388,6 +404,35 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
                         .copyWith(letterSpacing: 1.5)),
                 const SizedBox(height: AppSpacing.sm),
                 Text(description, style: ProjectDeckStyle.body()),
+                ProjectRichBody(project: project),
+                if (project.bullets.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text('What it does',
+                      style: ProjectDeckStyle.heading(size: 16)),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final bullet in project.bullets.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8, right: 12),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                  color: ProjectDeckStyle.accent,
+                                  shape: BoxShape.circle),
+                              child: SizedBox.square(dimension: 5),
+                            ),
+                          ),
+                          Expanded(
+                              child:
+                                  Text(bullet, style: ProjectDeckStyle.body())),
+                        ],
+                      ),
+                    ),
+                ],
+                ProjectLinksRow(project: project),
                 if (project.technologies.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   Wrap(
@@ -404,18 +449,6 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
           ),
         ),
         actions: [
-          if (project.githubUrl.startsWith('https://'))
-            TextButton.icon(
-              onPressed: () => openSecureExternalLink(project.githubUrl),
-              icon: const Icon(Icons.code_rounded, size: 16),
-              label: const Text('Source'),
-            ),
-          if (project.demoUrl.startsWith('https://'))
-            TextButton.icon(
-              onPressed: () => openSecureExternalLink(project.demoUrl),
-              icon: const Icon(Icons.open_in_new_rounded, size: 16),
-              label: const Text('Live demo'),
-            ),
           TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Close')),

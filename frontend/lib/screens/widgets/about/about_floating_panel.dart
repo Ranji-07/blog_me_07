@@ -54,6 +54,11 @@ Future<void> showAboutPanel({
   final terminal = controller.active == AboutPanelKind.terminal;
   final initialReduced = MediaQuery.disableAnimationsOf(context) ||
       (prefersReducedMotion?.call() ?? false);
+  // The countdown re-check needs to know whether the reading content fits or
+  // has been scrolled to its end; the panel's scroll controller answers.
+  controller.isAtEnd = () =>
+      !scroll.hasClients ||
+      scroll.position.maxScrollExtent - scroll.position.pixels <= 1;
   final route = _AboutDialogRoute(
     panelController: controller,
     transitionDuration:
@@ -86,7 +91,9 @@ Future<void> showAboutPanel({
                 bottom);
         final destination = Rect.fromLTWH(
             (size.width - width) / 2,
-            mobile
+            // The terminal keeps its low, terminal-like stance; the reading
+            // area centres with balanced space above and below.
+            mobile && terminal
                 ? size.height -
                     height -
                     bottom -
@@ -176,9 +183,10 @@ class _AboutFloatingPanelState extends State<AboutFloatingPanel> {
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
     final mobile = MediaQuery.sizeOf(context).width < 600;
-    // The mobile expanded skills view shows only its card stack over the
-    // blurred About page: no panel chrome, no visible controls.
-    final bare = widget.terminal && mobile;
+    // The biography reading area is chrome-free at every size, matching the
+    // mobile skills inventory: only the content shows over the blurred page.
+    // Desktop keeps the framed terminal look.
+    final bare = !widget.terminal || mobile;
     return Semantics(
       role: SemanticsRole.dialog,
       scopesRoute: true,

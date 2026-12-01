@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:portfolio/common/loading/section_skeletons.dart';
+import 'package:portfolio/common/widgets/section_load_error.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/models/about_profile.dart';
 import 'package:portfolio/services/portfolio_api.dart';
@@ -8,6 +9,7 @@ import 'package:portfolio/services/about_motion_preference.dart';
 import 'widgets/about/about_panel_controller.dart';
 import 'widgets/about/about_floating_panel.dart';
 import 'widgets/about/core_stack_honeycomb.dart';
+import 'widgets/about/core_stack_icons.dart';
 import 'widgets/about/skills_card_stack.dart';
 import 'widgets/about/skills_summary_line.dart';
 import 'widgets/about/skills_terminal.dart';
@@ -27,18 +29,61 @@ class AboutScreen extends StatefulWidget {
   State<AboutScreen> createState() => _AboutScreenState();
 }
 
-class _AboutScreenState extends State<AboutScreen> {
+class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
   final _panel = AboutPanelController();
   final _motionPreference = createAboutMotionPreference();
   final _terminalScroll = SkillsScrollController();
   final _terminalSlot = GlobalKey();
+  final _mobileContentKey = GlobalKey();
   final _biographyFocus = FocusNode(debugLabel: 'Read more about me');
   final _terminalFocus = FocusNode(debugLabel: 'Expand skills terminal');
   final _allSkillsFocus = FocusNode(debugLabel: 'View all skills');
   final _headingFocus = FocusNode(debugLabel: 'About heading');
-  late final Future<AboutProfile> _profile = _load();
+  late Future<AboutProfile> _profile;
   Future<void>? _panelDone;
   int _request = 0;
+
+  /// True once the natural mobile column is known to fit the screen, letting
+  /// the honeycomb absorb the middle and the skill line sit just above the
+  /// bottom safe area without forcing extra section height.
+  bool _mobileFits = false;
+  double _mobileScale = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _profile = _load();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    // Resizes and rotations re-run the fit decision on the next frame.
+    if (mounted) setState(() => _mobileFits = false);
+  }
+
+  void _measureMobileFit() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = _mobileContentKey.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      final height = MediaQuery.sizeOf(context).height;
+      final safeBottom = MediaQuery.paddingOf(context).bottom;
+      // Natural section height: content plus the fixed 48px top and
+      // 24px + safe-area bottom padding.
+      final natural = box.size.height + 72 + safeBottom;
+      final fits = natural <= height - 1;
+      final scale =
+          fits ? (1 + (height - natural) / 600).clamp(1.0, 1.15) : 1.0;
+      if (fits != _mobileFits ||
+          (fits && (scale - _mobileScale).abs() > .001)) {
+        setState(() {
+          _mobileFits = fits;
+          _mobileScale = scale;
+        });
+      }
+    });
+  }
 
   Future<AboutProfile> _load() async {
     final cached = widget.cachedContent?['about'];
@@ -72,8 +117,9 @@ class _AboutScreenState extends State<AboutScreen> {
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return;
       final scroll = biographyScroll ?? _terminalScroll;
+      final mobilePanel = MediaQuery.sizeOf(context).width < 600;
       final content = kind == AboutPanelKind.terminal
-          ? (MediaQuery.sizeOf(context).width < 600
+          ? (mobilePanel
               // Mobile expands into the layered card stack; desktop keeps the
               // terminal inventory.
               ? SkillsCardStack(
@@ -83,36 +129,9 @@ class _AboutScreenState extends State<AboutScreen> {
                 )
               : SkillsInventory(
                   categories: profile.skillCategories, controller: scroll))
-          : Scrollbar(
-              controller: scroll,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: scroll,
-                padding: const EdgeInsets.all(24),
-                child: SelectionArea(
-                    onSelectionChanged: (_) => _panel.interact(),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Biography content always sits over the dark scrim,
-                          // so it uses the fixed dark-surface text tokens.
-                          for (final paragraph in profile.aboutMe)
-                            Padding(
-                                padding: const EdgeInsets.only(bottom: 20),
-                                child: Text(paragraph,
-                                    style: AppTheme.of(context).body.copyWith(
-                                        fontSize: 17,
-                                        height: 1.75,
-                                        color: ProjectDeckStyle.text))),
-                          Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                  onPressed: _panel.close,
-                                  style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.button),
-                                  child: const Text('Read less'))),
-                        ])),
-              ));
+          // The reading area scrolls without a visible scrollbar at any
+          // screen size.
+          : _biographyScrollable(scroll, profile);
       _panelDone = showAboutPanel(
           context: context,
           controller: _panel,
@@ -140,10 +159,41 @@ class _AboutScreenState extends State<AboutScreen> {
     }
   }
 
+  /// The biography reading area: selectable paragraphs over the blurred page,
+  /// with no visible scrollbar of its own on mobile.
+  Widget _biographyScrollable(ScrollController scroll, AboutProfile profile) {
+    return SingleChildScrollView(
+        controller: scroll,
+        padding: const EdgeInsets.all(24),
+        child: SelectionArea(
+            onSelectionChanged: (_) => _panel.interact(),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // Biography content always sits over the dark scrim,
+              // so it uses the fixed dark-surface text tokens.
+              for (final paragraph in profile.aboutMe)
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Text(paragraph,
+                        style: AppTheme.of(context).body.copyWith(
+                            fontSize: 17,
+                            height: 1.75,
+                            color: ProjectDeckStyle.text))),
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                      onPressed: _panel.close,
+                      style: TextButton.styleFrom(
+                          foregroundColor: AppColors.button),
+                      child: const Text('Read less'))),
+            ])));
+  }
+
   @override
   void dispose() {
     _request++;
     _panel.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     _motionPreference.dispose();
     _terminalScroll.dispose();
     _biographyFocus.dispose();
@@ -197,24 +247,7 @@ class _AboutScreenState extends State<AboutScreen> {
         const SizedBox(height: 28),
         Text('Core stack', style: t.subheading),
         const SizedBox(height: 18),
-        Wrap(spacing: 14, runSpacing: 18, children: [
-          for (final technology in core)
-            Semantics(
-                label: technology.name,
-                child: SizedBox(
-                    width: 80,
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      TechnologyIcon(
-                          technology: technology,
-                          size: 38,
-                          removeServiceBackground: true),
-                      const SizedBox(height: 6),
-                      Text(technology.canonicalName,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: aboutMono(t, size: 11, color: t.text)),
-                    ]))),
-        ]),
+        CoreStackIcons(technologies: core),
       ],
     ]);
   }
@@ -241,6 +274,75 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
+  /// Mobile layout: the introduction stays near the top, the honeycomb takes
+  /// the flexible middle, and the skill line sits about 24px above the
+  /// bottom safe area when the content fits the screen. Shorter screens keep
+  /// the natural height and simply scroll — no forced section height.
+  Widget _mobileLayout(AboutProfile profile) {
+    final technologies = aboutTechnologies(profile.skillCategories);
+    // Every technology with an available logo joins the honeycomb; core
+    // stack names lead, the rest follow in profile order.
+    final logoTechnologies =
+        technologies.where((tech) => tech.logoAsset != null).toList()
+          ..sort((a, b) {
+            final ai = aboutCoreNames.indexOf(a.canonicalName);
+            final bi = aboutCoreNames.indexOf(b.canonicalName);
+            if (ai >= 0 || bi >= 0) {
+              return (ai < 0 ? aboutCoreNames.length : ai)
+                  .compareTo(bi < 0 ? aboutCoreNames.length : bi);
+            }
+            return 0;
+          });
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    Widget summaryLine() => SkillsSummaryLine(
+          technologies: technologies,
+          focusNode: _allSkillsFocus,
+          onOpen: () =>
+              _open(AboutPanelKind.terminal, profile, _allSkillsFocus),
+        );
+    if (!_mobileFits) {
+      // First pass: render at natural size and measure after the frame.
+      _measureMobileFit();
+      return Padding(
+        padding: EdgeInsets.fromLTRB(16, 48, 16, 24 + safeBottom),
+        child: KeyedSubtree(
+          key: _mobileContentKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _story(profile, true, lineLimit: 3),
+              const SizedBox(height: 16),
+              CoreStackHoneycomb(technologies: logoTechnologies),
+              const SizedBox(height: 18),
+              summaryLine(),
+            ],
+          ),
+        ),
+      );
+    }
+    // Fits: the honeycomb absorbs the surplus in the flexible middle and
+    // grows slightly with it.
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 48, 16, 24 + safeBottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _story(profile, true, lineLimit: 3),
+            Expanded(
+              child: Center(
+                child: CoreStackHoneycomb(
+                    technologies: logoTechnologies, scale: _mobileScale),
+              ),
+            ),
+            summaryLine(),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: _motionPreference,
@@ -255,12 +357,10 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildContent(BuildContext context) => FutureBuilder<AboutProfile>(
         future: _profile,
         builder: (context, snapshot) {
-          final t = AppTheme.of(context);
           if (snapshot.hasError) {
-            return Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text('Unable to load profile details right now.',
-                    style: t.body));
+            return SectionLoadError(
+                message: 'Unable to load profile details right now.',
+                onRetry: () => setState(() => _profile = _load()));
           }
           if (!snapshot.hasData) {
             return const AboutSectionSkeleton();
@@ -268,17 +368,15 @@ class _AboutScreenState extends State<AboutScreen> {
           final profile = snapshot.data!;
           return ListenableBuilder(
               listenable: _panel,
-              builder: (context, _) => ConstrainedBox(
-                  constraints: BoxConstraints(
-                      minHeight: MediaQuery.sizeOf(context).height),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                        MediaQuery.sizeOf(context).width < 600 ? 16 : 32,
-                        MediaQuery.sizeOf(context).width < 600 ? 96 : 112,
-                        MediaQuery.sizeOf(context).width < 600 ? 16 : 32,
-                        MediaQuery.sizeOf(context).width < 600 ? 24 : 48),
+              builder: (context, _) {
+                final size = MediaQuery.sizeOf(context);
+                if (size.width < 600) return _mobileLayout(profile);
+                // Tablet and desktop keep the terminal stance, with the
+                // section following its content: no viewport-tall stretch and
+                // no blank band before the Work section.
+                return Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 112, 32, 48),
                     child: LayoutBuilder(builder: (context, constraints) {
-                      final mobile = constraints.maxWidth < 600;
                       if (constraints.maxWidth >= 960) {
                         return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,44 +388,15 @@ class _AboutScreenState extends State<AboutScreen> {
                               Expanded(flex: 7, child: _terminal(profile)),
                             ]);
                       }
-                      final technologies =
-                          aboutTechnologies(profile.skillCategories);
-                      // Every technology with an available logo joins the
-                      // honeycomb; core stack names lead, the rest follow in
-                      // profile order.
-                      final logoTechnologies = technologies
-                          .where((tech) => tech.logoAsset != null)
-                          .toList()
-                        ..sort((a, b) {
-                          final ai = aboutCoreNames.indexOf(a.canonicalName);
-                          final bi = aboutCoreNames.indexOf(b.canonicalName);
-                          if (ai >= 0 || bi >= 0) {
-                            return (ai < 0 ? aboutCoreNames.length : ai)
-                                .compareTo(bi < 0 ? aboutCoreNames.length : bi);
-                          }
-                          return 0;
-                        });
                       return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _story(profile, mobile, lineLimit: mobile ? 3 : 4),
-                            SizedBox(height: mobile ? 16 : 28),
-                            if (!mobile)
-                              _terminal(profile)
-                            else ...[
-                              CoreStackHoneycomb(
-                                  technologies: logoTechnologies),
-                              const SizedBox(height: 18),
-                              SkillsSummaryLine(
-                                technologies: technologies,
-                                focusNode: _allSkillsFocus,
-                                onOpen: () => _open(AboutPanelKind.terminal,
-                                    profile, _allSkillsFocus),
-                              ),
-                            ],
+                            _story(profile, false, lineLimit: 4),
+                            const SizedBox(height: 28),
+                            _terminal(profile),
                           ]);
-                    }),
-                  )));
+                    }));
+              });
         },
       );
 }

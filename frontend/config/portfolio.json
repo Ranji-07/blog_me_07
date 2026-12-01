@@ -109,21 +109,223 @@
   "projects": {
     "projects": [
       {
+        "id": 9,
+        "title": "Developer Portfolio Platform",
+        "slug": "developer-portfolio-platform",
+        "icon_key": "loop",
+        "stack_line": "Flutter · FastAPI",
+        "category": "Web",
+        "timeline_date": "2026-08-01",
+        "timeline_parent": "Personal / Independent Projects",
+        "period": "Aug 2026 – Present",
+        "featured": true,
+        "short_description": "Cinematic, data-driven developer portfolio with a FastAPI content backend.",
+        "description": "Premium developer portfolio platform combining a Flutter Web frontend with a FastAPI backend for content management, analytics, and secure contact handling, deployed on GitHub Pages.",
+        "paragraphs": [
+          "Built a premium, modern developer portfolio platform designed to showcase technical experience through a cinematic, data-driven interface. This project combines a Flutter Web frontend with a FastAPI backend to create a portfolio experience that is both visually polished and functionally scalable.",
+          "The frontend is deployed as a static portfolio site on GitHub Pages and presents structured content from portfolio JSON data, making it easy to update project details, skills, and timeline entries without changing the codebase. The portfolio emphasizes strong visual storytelling, clean information architecture, and a high-end presentation suitable for professional branding.",
+          "The backend supports a more complete content management workflow for local development and future deployment. It includes FastAPI endpoints for portfolio content, admin access, analytics tracking, content updates, and secure contact handling. The system is designed around a structured data model with PostgreSQL in production and SQLite for lightweight local use. Contact submissions are processed through email workflows, and the admin experience includes protected authentication and CMS-style operations for managing key sections like About, Skills, Projects, and Journey.",
+          "This project demonstrates my ability to build end-to-end digital experiences: frontend presentation, backend APIs, data management, automation, and deployment strategy. It reflects a product mindset where design, content architecture, and technical implementation work together to create a professional online presence."
+        ],
+        "technologies": [
+          "Flutter",
+          "Dart",
+          "C++",
+          "Swift",
+          "GitHub Pages",
+          "FastAPI"
+        ],
+        "features": [
+          "Flutter Web frontend on GitHub Pages",
+          "FastAPI admin and analytics backend",
+          "JSON-driven content workflow"
+        ],
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/Ranji-07/blog_me_07"
+          },
+          {
+            "label": "Website",
+            "url": "https://ranji-07.github.io/blog_me_07/"
+          }
+        ],
+        "images": [],
+        "github": "https://github.com/Ranji-07/blog_me_07",
+        "live_demo": "https://ranji-07.github.io/blog_me_07/",
+        "status": "published"
+      },
+      {
+        "id": 10,
+        "title": "AWS EKS CI/CD Deployment Cloud Platform Engineering",
+        "slug": "aws-eks-cicd-deployment",
+        "icon_key": "pulse monitor",
+        "stack_line": "AWS EKS · CI/CD",
+        "category": "DevOps",
+        "timeline_date": "2026-06-01",
+        "timeline_parent": "Personal / Independent Projects",
+        "period": "Jun 2026 – Aug 2026",
+        "featured": true,
+        "short_description": "Cloud infrastructure, containerization, CI/CD automation, and Kubernetes deployments on AWS.",
+        "description": "Hands-on projects focused on cloud infrastructure, containerization, CI/CD automation, and Kubernetes deployments.",
+        "technologies": [
+          "DevOps",
+          "Cloud Platform Engineering",
+          "AWS",
+          "Terraform",
+          "Infrastructure as Code (IaC)",
+          "Amazon VPC",
+          "Amazon EC2",
+          "Amazon EKS",
+          "AWS IAM",
+          "Docker",
+          "DockerHub",
+          "Amazon ECR",
+          "Jenkins",
+          "CI/CD Pipeline Design",
+          "AWS CodeBuild",
+          "AWS CodePipeline",
+          "Kubernetes",
+          "kubectl",
+          "Kubernetes Deployments",
+          "Container Image Versioning",
+          "Bash/Shell Scripting",
+          "Git",
+          "GitHub",
+          "Deployment Automation",
+          "Rollout Verification",
+          "Readiness and Liveness Probes",
+          "Containerization"
+        ],
+        "features": [
+          "Terraform-provisioned VPC, EKS, and Jenkins host",
+          "Jenkins pipeline: versioned Docker images to EKS rollout",
+          "CodeBuild and CodePipeline delivery with monitoring"
+        ],
+        "sub_projects": [
+          {
+            "name": "AWS EKS CI/CD Deployment Platform",
+            "description": "Jenkins pipeline to validate project files, build and publish versioned Docker images, deploy them to an existing Amazon EKS cluster, and verify rollout status. Terraform provisioned the VPC and Jenkins EC2 host; configured Kubernetes replicas, resource limits, and health probes.",
+            "github": "https://github.com/Ranji-07/Trend_loadblancer",
+            "images": [
+              "assets/showcase/trend-rollout-final.jpg"
+            ]
+          },
+          {
+            "name": "Brain Tasks App — AWS Infrastructure & CI/CD Practice",
+            "description": "Infrastructure as code with Terraform for AWS networking and EKS, and container build-and-deploy automation using Docker, Amazon ECR, AWS CodeBuild, and Kubernetes manifests.",
+            "github": "https://github.com/Ranji-07/Brain-Tasks-App",
+            "images": [
+              "assets/showcase/brain-deploy.jpg"
+            ]
+          },
+          {
+            "name": "React E-commerce Application — Containerization & Deployment",
+            "description": "Containerized a React application and created Jenkins and shell-script workflows for building images, publishing development and production images, and deploying the production image.",
+            "github": "https://github.com/Ranji-07/Reactjs-E-commerce-Application",
+            "images": [
+              "assets/showcase/react-deploy.jpg"
+            ]
+          }
+        ],
+        "images": [],
+        "github": "https://github.com/Ranji-07/Trend_loadblancer",
+        "live_demo": "https://ranji-07.github.io/blog_me_07/showcase/aws-eks-cicd/",
+        "status": "published"
+      },
+      {
+        "id": 11,
+        "title": "Cross-Platform Flutter Apps: Healthcare Scheduling & Smart Home IoT",
+        "slug": "cross-platform-flutter-apps",
+        "icon_key": "chart",
+        "stack_line": "Flutter · Dart",
+        "category": "Mobile",
+        "timeline_date": "2025-03-01",
+        "timeline_parent": "Boodskap IoT",
+        "period": "Mar 2025",
+        "featured": true,
+        "short_description": "Healthcare scheduling and smart-home IoT apps with Flutter.",
+        "description": "A portfolio entry combining two mobile application projects developed with Flutter and Dart in association with Boodskap IoT. The projects explore how a shared cross-platform development approach can support different user needs — from healthcare appointment experiences to connected-home control. Across both projects: Provider for state management, cross-platform mobile development, and native Android/iOS project structure. The Smart Home app also uses packages for Bluetooth Low Energy, HTTP requests, local preferences, and data visualization.",
+        "technologies": [
+          "Flutter",
+          "Dart",
+          "C++",
+          "Swift",
+          "Provider",
+          "Bluetooth Low Energy",
+          "HTTP",
+          "Shared Preferences",
+          "Charts"
+        ],
+        "features": [
+          "Doctor appointment booking with calendar UI",
+          "Smart home device control and telemetry charts",
+          "Provider state management with BLE and HTTP packages"
+        ],
+        "sub_projects": [
+          {
+            "name": "Doctor Appointment App",
+            "description": "A Flutter app concept for helping users browse appointment options and manage doctor bookings. Focuses on mobile UI and calendar-based appointment interactions, with potential extensions for availability, reminders, and backend integration.",
+            "github": "https://github.com/vsrooban/doctor-appointment-app",
+            "images": []
+          },
+          {
+            "name": "Smart Home Automation",
+            "description": "A Flutter mobile interface for interacting with connected-home devices. Explores device connectivity and status visualization, including Bluetooth support, HTTP integration, and charts for presenting device-related data.",
+            "github": "https://github.com/boodskap/smart_home_automation",
+            "images": []
+          }
+        ],
+        "images": [],
+        "github": "https://github.com/vsrooban/doctor-appointment-app",
+        "live_demo": "",
+        "status": "published"
+      },
+      {
         "id": 1,
-        "title": "AI-Based Surveillance & Tracking System",
+        "title": "AI Based Surveillance and Tracking System with Traffic Camera and Drone",
         "slug": "ai-surveillance-tracking-system",
         "icon_key": "nodes",
         "stack_line": "AI · Computer vision",
         "category": "AI",
         "timeline_date": "2024-01-01",
         "timeline_parent": "Annamalai University",
+        "period": "Jan 2024 – Apr 2024",
         "featured": true,
         "short_description": "Multi-source traffic and drone video analytics.",
         "description": "Built an AI-based surveillance and tracking system for vehicle detection, multi-source video processing, real-time analytics, and alerting at Annamalai University.",
+        "sections": [
+          {
+            "label": "Objective",
+            "text": "Automate detection and tracking of vehicles and abnormal events (accidents, illegal parking, congestion) across fixed traffic cameras and an aerial drone, with real-time alerting and visualization."
+          },
+          {
+            "label": "Multi-source fusion",
+            "text": "Ingest RTSP streams from roadside cameras and live drone feed; perform on-edge inference and stream results to a central server for fusion and dashboarding."
+          },
+          {
+            "label": "Detection & tracking",
+            "text": "Deep-learning object detector (transfer-learned YOLO-family model) for vehicle detection plus a tracker (DeepSORT / ByteTrack style) for consistent ID assignment across frames."
+          },
+          {
+            "label": "Re-identification & handoff",
+            "text": "Cross-camera / aerial-to-ground re-identification and track handoff using appearance embeddings and geometric mapping (homography/GPS) to keep identities consistent when objects move between views."
+          },
+          {
+            "label": "Geo-localization & analytics",
+            "text": "Convert image coordinates to map coordinates (camera calibration + drone GPS) to show vehicle positions on a live map, compute speeds, lane occupancy, and generate incident reports."
+          },
+          {
+            "label": "Real-time pipeline",
+            "text": "Edge nodes (e.g., NVIDIA Jetson / GPU server) run inference; messages and metadata published over MQTT/Kafka; central service aggregates alerts and stores events for playback and analytics."
+          }
+        ],
         "technologies": [
-          "AI",
+          "Software Testing",
+          "Project Management",
           "Computer Vision",
-          "Video Analytics"
+          "Deep Learning",
+          "Python"
         ],
         "features": [
           "Traffic camera and drone tracking",
@@ -132,162 +334,6 @@
         ],
         "images": [],
         "github": "",
-        "live_demo": "",
-        "status": "published"
-      },
-      {
-        "id": 3,
-        "title": "Doctor Appointment App",
-        "slug": "doctor-appointment-app",
-        "icon_key": "chart",
-        "stack_line": "Flutter · Firebase",
-        "category": "Mobile",
-        "timeline_date": "2025-04-01",
-        "timeline_parent": "Boodskap IoT",
-        "featured": true,
-        "short_description": "Cross-platform doctor appointment booking application.",
-        "description": "Built a Flutter application for appointment booking, real-time availability, authentication, notifications, and Firebase/REST integration.",
-        "technologies": [
-          "Flutter",
-          "Dart",
-          "Firebase",
-          "REST API",
-          "C++"
-        ],
-        "features": [
-          "Appointment booking",
-          "Real-time availability",
-          "Authentication and notifications"
-        ],
-        "images": [],
-        "github": "https://github.com/vsrooban/doctor-appointment-app",
-        "live_demo": "",
-        "status": "published"
-      },
-      {
-        "id": 4,
-        "title": "Smart Home Automation Platform",
-        "slug": "smart-home-automation-platform",
-        "icon_key": "chip",
-        "stack_line": "Flutter · MQTT",
-        "category": "IoT",
-        "timeline_date": "2025-06-01",
-        "timeline_parent": "Boodskap IoT",
-        "featured": true,
-        "short_description": "Flutter control and automation for connected devices.",
-        "description": "Contributed to a smart-home platform with Flutter control, MQTT device orchestration, telemetry, automation rules, OTA updates, and embedded integrations.",
-        "technologies": [
-          "Flutter",
-          "MQTT",
-          "Docker",
-          "PostgreSQL",
-          "IoT"
-        ],
-        "features": [
-          "Device orchestration",
-          "IoT telemetry",
-          "Rules and automation",
-          "OTA updates"
-        ],
-        "images": [],
-        "github": "https://github.com/boodskap/smart_home_automation",
-        "live_demo": "",
-        "status": "published"
-      },
-      {
-        "id": 6,
-        "title": "Brain Tasks App",
-        "slug": "brain-tasks-app",
-        "icon_key": "hex cluster",
-        "stack_line": "Terraform · Kubernetes",
-        "category": "DevOps",
-        "timeline_date": "2026-06-01",
-        "timeline_parent": "Personal / Independent Projects",
-        "featured": true,
-        "short_description": "Cloud-native deployment automation project.",
-        "description": "An independent project using Terraform-managed infrastructure and cloud-native delivery tooling.",
-        "technologies": [
-          "Terraform",
-          "Docker",
-          "AWS ECR",
-          "AWS EKS",
-          "CodeBuild",
-          "CodePipeline",
-          "CloudWatch",
-          "Kubernetes",
-          "Helm"
-        ],
-        "features": [
-          "Infrastructure as code",
-          "Container delivery",
-          "Kubernetes deployment"
-        ],
-        "images": [],
-        "github": "https://github.com/Ranji-07/Brain-Tasks-App",
-        "live_demo": "",
-        "status": "published"
-      },
-      {
-        "id": 7,
-        "title": "React E-commerce Application with DevOps",
-        "slug": "react-ecommerce-application-devops",
-        "icon_key": "loop",
-        "stack_line": "Docker · CI/CD",
-        "category": "Web",
-        "timeline_date": "2026-06-15",
-        "timeline_parent": "Personal / Independent Projects",
-        "featured": true,
-        "short_description": "Production-oriented React application and delivery workflow.",
-        "description": "An independent React application structured around Docker, shell scripting, CI/CD, Git workflow, and production-oriented deployment practices.",
-        "technologies": [
-          "React.js",
-          "Docker",
-          "Shell Scripting",
-          "CI/CD",
-          "Git"
-        ],
-        "features": [
-          "Containerized application",
-          "Automated delivery workflow",
-          "Production deployment structure"
-        ],
-        "images": [],
-        "github": "https://github.com/Ranji-07/Reactjs-E-commerce-Application",
-        "live_demo": "",
-        "status": "published"
-      },
-      {
-        "id": 8,
-        "title": "Trend Load Balancer",
-        "slug": "trend-load-balancer",
-        "icon_key": "pulse monitor",
-        "stack_line": "Jenkins · Prometheus",
-        "category": "DevOps",
-        "timeline_date": "2026-07-01",
-        "timeline_parent": "Personal / Independent Projects",
-        "featured": true,
-        "short_description": "End-to-end DevOps automation pipeline on AWS.",
-        "description": "Built a complete CI/CD flow from GitHub commit through Docker image publishing to Kubernetes deployment on AWS EKS, backed by Terraform-managed infrastructure and cluster monitoring.",
-        "technologies": [
-          "AWS",
-          "Terraform",
-          "Docker",
-          "Jenkins",
-          "Kubernetes",
-          "Amazon EKS",
-          "Helm",
-          "Prometheus",
-          "Grafana",
-          "GitHub Webhooks"
-        ],
-        "features": [
-          "Jenkins and GitHub Webhooks automation",
-          "DockerHub publishing and EKS deployment",
-          "Terraform VPC, EKS, and ECR provisioning",
-          "Prometheus and Grafana monitoring"
-        ],
-        "images": [],
-        "github": "https://github.com/Ranji-07/Trend_loadblancer",
         "live_demo": "",
         "status": "published"
       }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:portfolio/common/layout/contact_layout.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
 import 'shimmer_box.dart';
@@ -55,56 +56,55 @@ class AboutSectionSkeleton extends StatelessWidget {
         final narrow = MediaQuery.sizeOf(context).width < 600;
         final terminalHeight =
             (MediaQuery.sizeOf(context).height - 200).clamp(420.0, 720.0);
-        return ConstrainedBox(
-          constraints:
-              BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(narrow ? 16 : 32, narrow ? 96 : 112,
-                narrow ? 16 : 32, narrow ? 24 : 48),
-            child: LayoutBuilder(builder: (context, constraints) {
-              if (constraints.maxWidth >= 960) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                        flex: 5,
-                        child: _AboutStorySkeleton(
-                            shimmer: shimmer, mobile: false)),
-                    const SizedBox(width: 40),
-                    Expanded(
-                        flex: 7,
-                        child: _TerminalFrameSkeleton(
-                            shimmer: shimmer, height: terminalHeight)),
-                  ],
-                );
-              }
-              final mobile = constraints.maxWidth < 600;
-              return Column(
+        return Padding(
+          // Mirrors the real section: content-driven height (no
+          // viewport-tall stretch) and the same padding on each form,
+          // so nothing shifts when content replaces the skeleton.
+          padding: EdgeInsets.fromLTRB(narrow ? 16 : 32, narrow ? 48 : 112,
+              narrow ? 16 : 32, narrow ? 24 : 48),
+          child: LayoutBuilder(builder: (context, constraints) {
+            if (constraints.maxWidth >= 960) {
+              return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _AboutStorySkeleton(shimmer: shimmer, mobile: mobile),
-                  SizedBox(height: mobile ? 16 : 28),
-                  if (mobile) ...[
-                    _HoneycombSkeleton(shimmer: shimmer),
-                    const SizedBox(height: 20),
-                    // Mirrors the skills summary line: one text strip with
-                    // the plain arrow at its end.
-                    Row(children: [
-                      Expanded(
-                          child: ShimmerBox(
-                              width: double.infinity,
-                              height: 15,
-                              animation: shimmer)),
-                      const SizedBox(width: 12),
-                      ShimmerBox(width: 20, height: 15, animation: shimmer),
-                    ]),
-                  ] else
-                    _TerminalFrameSkeleton(
-                        shimmer: shimmer, height: terminalHeight),
+                  Expanded(
+                      flex: 5,
+                      child:
+                          _AboutStorySkeleton(shimmer: shimmer, mobile: false)),
+                  const SizedBox(width: 40),
+                  Expanded(
+                      flex: 7,
+                      child: _TerminalFrameSkeleton(
+                          shimmer: shimmer, height: terminalHeight)),
                 ],
               );
-            }),
-          ),
+            }
+            final mobile = constraints.maxWidth < 600;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _AboutStorySkeleton(shimmer: shimmer, mobile: mobile),
+                SizedBox(height: mobile ? 16 : 28),
+                if (mobile) ...[
+                  _HoneycombSkeleton(shimmer: shimmer),
+                  const SizedBox(height: 20),
+                  // Mirrors the skills summary line: one text strip with
+                  // the plain arrow at its end.
+                  Row(children: [
+                    Expanded(
+                        child: ShimmerBox(
+                            width: double.infinity,
+                            height: 15,
+                            animation: shimmer)),
+                    const SizedBox(width: 12),
+                    ShimmerBox(width: 20, height: 15, animation: shimmer),
+                  ]),
+                ] else
+                  _TerminalFrameSkeleton(
+                      shimmer: shimmer, height: terminalHeight),
+              ],
+            );
+          }),
         );
       },
     );
@@ -174,7 +174,7 @@ class WorkSectionSkeleton extends StatelessWidget {
           SizedBox(height: mobile ? AppSpacing.md : AppSpacing.xl),
           if (mobile) ...[
             SizedBox(
-              height: 414,
+              height: 378,
               child: LayoutBuilder(builder: (context, constraints) {
                 final width = constraints.maxWidth;
                 final extent = width * .62;
@@ -233,146 +233,76 @@ class WorkSectionSkeleton extends StatelessWidget {
   }
 }
 
-/// Reserve the same contact columns and full-width illustration while loading.
+/// Reserve the same contact columns and compact footer while loading.
 class ContactSectionSkeleton extends StatelessWidget {
   const ContactSectionSkeleton({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return SectionSkeleton(builder: (context, shimmer) {
-      final isMobile = Responsive.isMobile(context);
-      final padding = isMobile ? AppSpacing.md : AppSpacing.xxl;
-      Widget intro = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ShimmerBox(
-              width: isMobile ? 280 : 360,
-              height: isMobile ? 38 : 52,
-              animation: shimmer),
-          const SizedBox(height: AppSpacing.md),
-          ShimmerBox(
-              width: 320, height: isMobile ? 13 : 15, animation: shimmer),
-          const SizedBox(height: AppSpacing.xs),
-          ShimmerBox(
-              width: 300, height: isMobile ? 13 : 15, animation: shimmer),
-        ],
-      );
-      Widget actions = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (var i = 0; i < 3; i++)
-                ShimmerBox(
-                    width: 132,
-                    height: 48,
-                    radius: AppRadius.full,
-                    animation: shimmer),
-            ],
-          ),
-        ],
-      );
-      Widget body = LayoutBuilder(builder: (context, constraints) {
-        if (isMobile || constraints.maxWidth < 880) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              intro,
-              if (isMobile) ...[
-                // Mirrors the robot between the paragraphs and the icons.
-                const SizedBox(height: AppSpacing.lg),
-                Center(
-                    child: ShimmerBox(
-                        width: 132,
-                        height: 132,
-                        radius: AppRadius.md,
-                        animation: shimmer)),
-                const SizedBox(height: AppSpacing.md),
-                Center(
-                  child: Wrap(
-                    spacing: 20,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      for (var i = 0; i < 3; i++)
-                        ShimmerBox(
-                            width: 48,
-                            height: 48,
-                            radius: AppRadius.full,
-                            animation: shimmer),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                const SizedBox(height: AppSpacing.xl),
-                actions,
-              ],
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-                flex: 12,
+  Widget build(BuildContext context) =>
+      SectionSkeleton(builder: (context, shimmer) {
+        final mobile = Responsive.isMobile(context);
+        final padding = mobile ? AppSpacing.md : AppSpacing.xxl;
+        return SafeArea(
+          top: false,
+          left: false,
+          right: false,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+                padding: EdgeInsets.fromLTRB(padding, mobile ? 32 : 128,
+                    padding, mobile ? AppSpacing.md : AppSpacing.xxl),
                 child: Center(
-                    child: ShimmerBox(
-                        width: 420, height: 420, animation: shimmer))),
-            const SizedBox(width: AppSpacing.xxl),
-            Expanded(
-              flex: 10,
-              child: SizedBox(
-                height: 420,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    intro,
-                    const Spacer(),
-                    actions,
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      });
-      return SafeArea(
-        top: false,
-        left: false,
-        right: false,
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(padding, isMobile ? 96 : 128, padding,
-                isMobile ? 0 : AppSpacing.xxl),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1160),
-                child: body,
-              ),
-            ),
-          ),
-          LayoutBuilder(
-              builder: (context, constraints) => AspectRatio(
-                    aspectRatio: constraints.maxWidth < 600 ? 2 : 3,
-                    child: ShimmerBox(
+                    child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1160),
+                  child: ContactLayout(
+                    heading: ShimmerBox(
+                        width: double.infinity,
+                        height: mobile ? 58 : 54,
+                        animation: shimmer),
+                    status: ShimmerBox(
+                        width: mobile ? 100 : 120,
+                        height: 20,
+                        animation: shimmer),
+                    copy: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < (mobile ? 5 : 3); i++)
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: ShimmerBox(
+                                    width: double.infinity,
+                                    height: mobile ? 13 : 16,
+                                    animation: shimmer)),
+                        ]),
+                    artwork: ShimmerBox(
                         width: double.infinity,
                         height: double.infinity,
-                        radius: 0,
+                        radius: AppRadius.md,
                         animation: shimmer),
-                  )),
-          if (!isMobile)
+                    actions: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          for (var i = 0; i < 4; i++) ...[
+                            ShimmerBox(
+                                width: mobile ? 44 : 56,
+                                height: mobile ? 44 : 56,
+                                radius: AppRadius.full,
+                                animation: shimmer),
+                          ],
+                        ]),
+                  ),
+                ))),
             Padding(
                 padding: EdgeInsets.fromLTRB(padding, AppSpacing.md, padding,
-                    AppSpacing.xxl + MediaQuery.viewInsetsOf(context).bottom),
+                    AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom),
                 child: Center(
                     child: ShimmerBox(
-                        width: 280, height: 13, animation: shimmer))),
-        ]),
-      );
-    });
-  }
+                        width: 280,
+                        height: mobile ? 36 : 14,
+                        animation: shimmer))),
+          ]),
+        );
+      });
 }
 
 class _AboutStorySkeleton extends StatelessWidget {

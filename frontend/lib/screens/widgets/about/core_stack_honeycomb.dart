@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/models/technology.dart';
@@ -6,7 +5,14 @@ import 'technology_icon.dart';
 
 class CoreStackHoneycomb extends StatefulWidget {
   final List<Technology> technologies;
-  const CoreStackHoneycomb({super.key, required this.technologies});
+
+  /// Grows the whole field slightly on taller screens; 1.0 keeps the
+  /// comfortable default pitch and icon sizes.
+  final double scale;
+
+  const CoreStackHoneycomb(
+      {super.key, required this.technologies, this.scale = 1.0});
+
   @override
   State<CoreStackHoneycomb> createState() => _CoreStackHoneycombState();
 }
@@ -36,13 +42,15 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final s = widget.scale;
     final cells = _cellsFor(widget.technologies.length);
     final count = cells.length;
     if (count == 0) return const SizedBox.shrink();
     // Wide fields (a third ring) tighten the pitch so every icon stays
     // inside the frame; one or two rings keep the roomier spacing.
-    final pitch = count > 19 ? 44.0 : 56.0;
-    final pitchY = count > 19 ? 38.5 : 49.0;
+    final pitch = (count > 19 ? 44.0 : 56.0) * s;
+    final pitchY = (count > 19 ? 38.5 : 49.0) * s;
+    final bubbleSize = 48.0 * s;
     Offset point(int index) {
       final cell = cells[index];
       return Offset(cell.dx * pitch + cell.dy * pitch / 2, cell.dy * pitchY);
@@ -61,21 +69,18 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
       label:
           'Core technology explorer. Drag to pan or select a named technology.',
       child: LayoutBuilder(builder: (context, constraints) {
-        final center = Offset(constraints.maxWidth / 2, 154);
+        final center = Offset(constraints.maxWidth / 2, 154 * s);
         Widget bubble(int i) {
           final technology = widget.technologies[i];
           final relative = point(i) + _pan;
-          // Leave breathing room below the focused icon for its name chip.
-          final labelSpace =
-              relative.dy > 0 ? math.min(18.0, relative.dy * .37) : 0.0;
-          final position = center + relative + Offset(0, labelSpace);
+          final position = center + relative;
           return AnimatedPositioned(
             duration: duration,
             curve: Curves.easeOut,
-            left: position.dx - 24,
-            top: position.dy - 24,
-            width: 48,
-            height: 48,
+            left: position.dx - bubbleSize / 2,
+            top: position.dy - bubbleSize / 2,
+            width: bubbleSize,
+            height: bubbleSize,
             child: MergeSemantics(
                 child: Semantics(
               label: 'Select ${technology.canonicalName}',
@@ -85,41 +90,24 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
                 excludeFromSemantics: true,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      shape: const CircleBorder(),
-                      backgroundColor:
-                          selected == i ? t.buttonSoft : Colors.transparent),
+                    padding: EdgeInsets.zero,
+                    shape: const CircleBorder(),
+                    // Bare symbols like the desktop icon rows: no tile or
+                    // box behind the logos at any state; the selected one
+                    // stands out through size and its brand colours.
+                    backgroundColor: Colors.transparent,
+                  ),
                   onPressed: () => setState(() {
                     _dragging = false;
                     _pan = -point(i);
                   }),
-                  child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.center,
-                      children: [
-                        TechnologyIcon(
-                            technology: technology,
-                            size: selected == i ? 36 : 30,
-                            selected: selected == i,
-                            removeServiceBackground: true),
-                        if (selected == i)
-                          Positioned(
-                              top: 47,
-                              child: ExcludeSemantics(
-                                  child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 1),
-                                decoration: BoxDecoration(
-                                    color: t.card,
-                                    border: Border.all(
-                                        color: aboutAccent(t)
-                                            .withValues(alpha: .5)),
-                                    borderRadius: BorderRadius.circular(6)),
-                                child: Text(technology.canonicalName,
-                                    style: aboutMono(t,
-                                        size: 11, color: aboutAccent(t))),
-                              ))),
-                      ]),
+                  child: Center(
+                    child: TechnologyIcon(
+                        technology: technology,
+                        size: (selected == i ? 36.0 : 30.0) * s,
+                        selected: selected == i,
+                        removeServiceBackground: true),
+                  ),
                 ),
               ),
             )),
@@ -135,14 +123,33 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
           }),
           onPanEnd: (_) => setState(() => _dragging = false),
           onPanCancel: () => setState(() => _dragging = false),
-          child: SizedBox(
-              height: 328,
-              child: ClipRect(
-                  child: Stack(children: [
-                for (var i = 0; i < count; i++)
-                  if (i != selected) bubble(i),
-                bubble(selected),
-              ]))),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                  height: 328 * s,
+                  child: ClipRect(
+                      child: Stack(children: [
+                    for (var i = 0; i < count; i++)
+                      if (i != selected) bubble(i),
+                    bubble(selected),
+                  ]))),
+              // The selected name sits in its own clear line below the field
+              // instead of on a chip overlapping the icons underneath.
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 20,
+                child: ExcludeSemantics(
+                  child: Center(
+                    child: Text(
+                      widget.technologies[selected].canonicalName,
+                      style: aboutMono(t, size: 11, color: aboutAccent(t)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       }),
     );

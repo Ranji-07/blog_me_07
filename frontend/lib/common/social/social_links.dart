@@ -14,6 +14,9 @@ class ContactLinksSection extends StatelessWidget {
   final double spacing;
   final bool showLabels;
   final WrapAlignment alignment;
+  final Future<void> Function()? onResumeTap;
+  final bool compact;
+  final bool evenlySpaced;
 
   const ContactLinksSection({
     super.key,
@@ -23,6 +26,9 @@ class ContactLinksSection extends StatelessWidget {
     required this.spacing,
     this.showLabels = false,
     this.alignment = WrapAlignment.center,
+    this.onResumeTap,
+    this.compact = false,
+    this.evenlySpaced = false,
   });
 
   Future<void> _copyValue(
@@ -244,9 +250,8 @@ class ContactLinksSection extends StatelessWidget {
       barrierLabel: 'Email',
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.72),
-      transitionDuration: reduced
-          ? Duration.zero
-          : const Duration(milliseconds: 220),
+      transitionDuration:
+          reduced ? Duration.zero : const Duration(milliseconds: 220),
       pageBuilder: (_, __, ___) => const SizedBox.shrink(),
       transitionBuilder: (dialogContext, animation, _, __) {
         final curved = CurvedAnimation(
@@ -288,59 +293,76 @@ class ContactLinksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buttons = <Widget>[
+      _ContactIconButton(
+        semanticLabel: 'Email',
+        compact: compact,
+        tooltip: email.isEmpty ? 'Email' : email,
+        actionLabel: showLabels ? 'Email' : null,
+        icon: Icons.mail_outline_rounded,
+        showBackground: false,
+        enabled: email.trim().isNotEmpty,
+        onPrimaryTap: () => _showEmailDialog(context),
+        onSecondaryTap: () => _copyValue(
+          context,
+          'Email',
+          email,
+        ),
+        onLongPress: () => _copyValue(context, 'Email', email),
+      ),
+      _ContactIconButton(
+        semanticLabel: 'GitHub',
+        compact: compact,
+        tooltip: _externalTooltip('GitHub', githubUrl),
+        actionLabel: showLabels ? 'GitHub' : null,
+        faIcon: FontAwesomeIcons.github,
+        showBackground: false,
+        enabled: githubUrl.trim().isNotEmpty,
+        onPrimaryTap: () => _openExternal(context, githubUrl),
+        onSecondaryTap: () => _copyValue(
+          context,
+          'GitHub profile',
+          githubUrl,
+        ),
+        onLongPress: () => _copyValue(context, 'GitHub profile', githubUrl),
+      ),
+      _ContactIconButton(
+        semanticLabel: 'LinkedIn',
+        compact: compact,
+        tooltip: _externalTooltip('LinkedIn', linkedinUrl),
+        actionLabel: showLabels ? 'LinkedIn' : null,
+        faIcon: FontAwesomeIcons.linkedinIn,
+        showBackground: false,
+        enabled: linkedinUrl.trim().isNotEmpty,
+        onPrimaryTap: () => _openExternal(context, linkedinUrl),
+        onSecondaryTap: () => _copyValue(
+          context,
+          'LinkedIn profile',
+          linkedinUrl,
+        ),
+        onLongPress: () => _copyValue(context, 'LinkedIn profile', linkedinUrl),
+      ),
+      if (onResumeTap != null)
+        _ContactIconButton(
+          semanticLabel: 'View Resume',
+          tooltip: 'View Resume',
+          actionLabel: showLabels ? 'Resume' : null,
+          icon: Icons.article_outlined,
+          showBackground: false,
+          compact: compact,
+          onPrimaryTap: onResumeTap!,
+          onSecondaryTap: onResumeTap!,
+        ),
+    ];
+    if (evenlySpaced) {
+      return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: buttons);
+    }
     return Wrap(
-      alignment: alignment,
-      spacing: spacing,
-      runSpacing: 12,
-      children: [
-        _ContactIconButton(
-          semanticLabel: 'Email',
-          tooltip: email.isEmpty ? 'Email' : email,
-          actionLabel: showLabels ? 'Email' : null,
-          icon: Icons.mail_outline_rounded,
-          showBackground: false,
-          enabled: email.trim().isNotEmpty,
-          onPrimaryTap: () => _showEmailDialog(context),
-          onSecondaryTap: () => _copyValue(
-            context,
-            'Email',
-            email,
-          ),
-          onLongPress: () => _copyValue(context, 'Email', email),
-        ),
-        _ContactIconButton(
-          semanticLabel: 'GitHub',
-          tooltip: _externalTooltip('GitHub', githubUrl),
-          actionLabel: showLabels ? 'GitHub' : null,
-          faIcon: FontAwesomeIcons.github,
-          showBackground: false,
-          enabled: githubUrl.trim().isNotEmpty,
-          onPrimaryTap: () => _openExternal(context, githubUrl),
-          onSecondaryTap: () => _copyValue(
-            context,
-            'GitHub profile',
-            githubUrl,
-          ),
-          onLongPress: () => _copyValue(context, 'GitHub profile', githubUrl),
-        ),
-        _ContactIconButton(
-          semanticLabel: 'LinkedIn',
-          tooltip: _externalTooltip('LinkedIn', linkedinUrl),
-          actionLabel: showLabels ? 'LinkedIn' : null,
-          faIcon: FontAwesomeIcons.linkedinIn,
-          showBackground: false,
-          enabled: linkedinUrl.trim().isNotEmpty,
-          onPrimaryTap: () => _openExternal(context, linkedinUrl),
-          onSecondaryTap: () => _copyValue(
-            context,
-            'LinkedIn profile',
-            linkedinUrl,
-          ),
-          onLongPress: () =>
-              _copyValue(context, 'LinkedIn profile', linkedinUrl),
-        ),
-      ],
-    );
+        alignment: alignment,
+        spacing: spacing,
+        runSpacing: 12,
+        children: buttons);
   }
 }
 
@@ -473,6 +495,7 @@ class _ContactIconButton extends StatefulWidget {
   final bool showBackground;
   final bool enabled;
   final String? actionLabel;
+  final bool compact;
 
   const _ContactIconButton({
     required this.semanticLabel,
@@ -485,6 +508,7 @@ class _ContactIconButton extends StatefulWidget {
     this.showBackground = true,
     this.enabled = true,
     this.actionLabel,
+    this.compact = false,
   });
 
   @override
@@ -587,8 +611,12 @@ class _ContactIconButtonState extends State<_ContactIconButton> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
                     curve: Curves.easeOut,
-                    width: widget.actionLabel == null ? 56 : 132,
-                    height: widget.actionLabel == null ? 56 : 48,
+                    width: widget.actionLabel == null
+                        ? (widget.compact ? 44 : 56)
+                        : 132,
+                    height: widget.actionLabel == null
+                        ? (widget.compact ? 44 : 56)
+                        : 48,
                     decoration: BoxDecoration(
                       color: widget.showBackground
                           ? (_hovered
@@ -660,6 +688,7 @@ class ContactFooterLine extends StatelessWidget {
   final String builtWith;
   final String appVersion;
   final String note;
+  final double? fontSize;
 
   const ContactFooterLine({
     super.key,
@@ -668,18 +697,23 @@ class ContactFooterLine extends StatelessWidget {
     required this.builtWith,
     required this.appVersion,
     required this.note,
+    this.fontSize,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
     final isMobile = Responsive.isMobile(context);
+    // Mobile keeps the line quiet and single-line: just the attribution and
+    // the build note. The version and long description wrap on a 390px
+    // screen, so they stay on the wider layouts that have room for them.
     final parts = <String>[
       if (buildYear != null || ownerName.trim().isNotEmpty)
         '© ${buildYear?.toString() ?? ''} ${ownerName.trim()}'.trim(),
       if (builtWith.trim().isNotEmpty) 'Built with ${builtWith.trim()}',
-      if (appVersion.trim().isNotEmpty) 'Version ${appVersion.trim()}',
-      if (note.trim().isNotEmpty) note.trim(),
+      if (!isMobile && appVersion.trim().isNotEmpty)
+        'Version ${appVersion.trim()}',
+      if (!isMobile && note.trim().isNotEmpty) note.trim(),
     ];
 
     return Center(
@@ -689,7 +723,7 @@ class ContactFooterLine extends StatelessWidget {
         softWrap: true,
         style: (isMobile ? t.body : t.label).copyWith(
           color: t.text,
-          fontSize: isMobile ? 12 : 13,
+          fontSize: fontSize ?? (isMobile ? 12 : 13),
         ),
       ),
     );

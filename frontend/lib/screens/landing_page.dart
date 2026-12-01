@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/common/loading/section_skeletons.dart';
 import 'package:portfolio/common/loading/shimmer_box.dart';
+import 'package:portfolio/common/widgets/section_load_error.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
 import 'package:portfolio/services/about_motion_preference.dart';
@@ -175,7 +176,7 @@ class _LandingScreenState extends State<LandingScreen> {
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: _error != null
-              ? _LandingError(message: _error!, onRetry: _loadContent)
+              ? SectionLoadError(message: _error!, onRetry: _loadContent)
               : _content == null
                   ? const _LandingSkeleton()
                   : _LandingLayout(
@@ -272,14 +273,14 @@ class _LandingLayout extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: isMobile ? 18 : 24,
+          top: isMobile ? 12 : 24,
           right: headerHorizontal,
           child: _LandingEntrance(
             animate: animateIntro,
             start: .24,
             end: .43,
             offsetY: 12,
-            child: _StatusResume(availability: content.availability),
+            child: const _LandingResumeButton(),
           ),
         ),
         ValueListenableBuilder<double>(
@@ -792,56 +793,34 @@ class _AvatarFallback extends StatelessWidget {
   }
 }
 
-class _StatusResume extends StatefulWidget {
-  final String availability;
-
-  const _StatusResume({required this.availability});
+/// The labelled resume shortcut in the landing's top-right corner: opens the
+/// preview dialog and briefly confirms after a share or download.
+class _LandingResumeButton extends StatefulWidget {
+  const _LandingResumeButton();
 
   @override
-  State<_StatusResume> createState() => _StatusResumeState();
+  State<_LandingResumeButton> createState() => _LandingResumeButtonState();
 }
 
-class _StatusResumeState extends State<_StatusResume>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse;
-  final _motion = createAboutMotionPreference();
-  Timer? _resumeTimer;
-  Timer? _pulseTimer;
-  bool _resumeDone = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-    // One gentle pulse every 2 seconds; the guard below keeps the dot
-    // completely static when reduced motion is preferred.
-    _pulseTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (mounted &&
-          !_motion.value &&
-          !MediaQuery.disableAnimationsOf(context)) {
-        _pulse.forward(from: 0);
-      }
-    });
-  }
+class _LandingResumeButtonState extends State<_LandingResumeButton> {
+  Timer? _confirmTimer;
+  bool _done = false;
+  // Keyboard focus shows a persistent accent border: the pill is keyboard
+  // operable, so the focus state must stay visible too.
+  bool _focused = false;
 
   @override
   void dispose() {
-    _pulse.dispose();
-    _pulseTimer?.cancel();
-    _resumeTimer?.cancel();
-    _motion.dispose();
+    _confirmTimer?.cancel();
     super.dispose();
   }
 
   void _showResume() {
     ResumePreviewDialog.show(context, onActionComplete: () {
-      _resumeTimer?.cancel();
-      setState(() => _resumeDone = true);
-      _resumeTimer = Timer(const Duration(seconds: 2), () {
-        if (mounted) setState(() => _resumeDone = false);
+      _confirmTimer?.cancel();
+      setState(() => _done = true);
+      _confirmTimer = Timer(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _done = false);
       });
     });
   }
@@ -849,70 +828,50 @@ class _StatusResumeState extends State<_StatusResume>
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    final (color, label) = switch (widget.availability) {
-      'freelance' => (t.button, 'Available for Freelance'),
-      'unavailable' => (AppColors.danger, 'Not Available'),
-      _ => (AppColors.success, 'Open to Work'),
-    };
     final mobile = Responsive.isMobile(context);
-    final narrowMobile = mobile && MediaQuery.sizeOf(context).width < 380;
-    final dotSize = mobile ? 8.0 : 10.0;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(
-          label: label,
-          child: FadeTransition(
-            opacity: TweenSequence<double>([
-              TweenSequenceItem(tween: Tween(begin: 1.0, end: .55), weight: 45),
-              TweenSequenceItem(tween: Tween(begin: .55, end: 1.0), weight: 55),
-            ]).animate(_pulse),
-            child: ScaleTransition(
-              scale: TweenSequence<double>([
-                TweenSequenceItem(
-                    tween: Tween(begin: 1.0, end: 1.14), weight: 45),
-                TweenSequenceItem(
-                    tween: Tween(begin: 1.14, end: 1.0), weight: 55),
-              ]).animate(_pulse),
-              child: Container(
-                width: dotSize,
-                height: dotSize,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
+    return Semantics(
+      button: true,
+      label: 'View Resume',
+      child: Tooltip(
+        message: 'View Resume',
+        child: InkWell(
+          onTap: _showResume,
+          onFocusChange: (hasFocus) {
+            if (hasFocus != _focused) setState(() => _focused = hasFocus);
+          },
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: mobile ? 13 : 14, vertical: mobile ? 10 : 9),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              border: Border.all(
+                  color: _focused ? t.button : t.border,
+                  width: _focused ? 1.5 : 1),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _done ? Icons.check_rounded : Icons.article_outlined,
+                  size: mobile ? 17 : 18,
+                  color: _done ? AppColors.success : t.text,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  _done ? 'Saved' : 'Resume',
+                  style: t.label.copyWith(
+                    color: t.text,
+                    fontSize: mobile ? 12 : 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: t.label.copyWith(
-            color: t.text,
-            fontSize: narrowMobile ? 12 : (mobile ? 13 : 15),
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0,
-            height: 1.3,
-          ),
-        ),
-        SizedBox(width: mobile ? 12 : 16),
-        Tooltip(
-          message: 'View Resume',
-          child: InkWell(
-            onTap: _showResume,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: SizedBox(
-              width: mobile ? 20 : 22,
-              height: mobile ? 24 : 26,
-              child: _resumeDone
-                  ? Icon(Icons.check_rounded, size: 19, color: color)
-                  : Icon(
-                      Icons.article_outlined,
-                      size: mobile ? 21 : 23,
-                      color: t.text,
-                    ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1104,28 +1063,6 @@ class _LandingSkeleton extends StatelessWidget {
         ],
       );
     });
-  }
-}
-
-class _LandingError extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _LandingError({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTheme.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message, style: t.body.copyWith(color: t.text)),
-          const SizedBox(height: AppSpacing.md),
-          OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
-        ],
-      ),
-    );
   }
 }
 

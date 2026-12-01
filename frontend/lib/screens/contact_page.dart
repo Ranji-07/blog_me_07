@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:portfolio/common/loading/section_skeletons.dart';
+import 'package:portfolio/common/layout/contact_layout.dart';
 import 'package:portfolio/common/social/social_links.dart';
+import 'package:portfolio/common/widgets/section_load_error.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 import 'package:portfolio/services/portfolio_api.dart';
+import 'package:portfolio/screens/resume_dialog.dart';
 
 class ContactScreen extends StatefulWidget {
   final Map<String, dynamic>? cachedContent;
@@ -15,7 +21,7 @@ class ContactScreen extends StatefulWidget {
 }
 
 class _ContactScreenState extends State<ContactScreen> {
-  late final Future<_ContactPageContent> _contentFuture;
+  late Future<_ContactPageContent> _contentFuture;
 
   @override
   void initState() {
@@ -31,6 +37,7 @@ class _ContactScreenState extends State<ContactScreen> {
     final footer = (contact['footer'] as Map<String, dynamic>?) ?? const {};
     return _ContactPageContent(
       ownerName: (about['name'] as String?) ?? '',
+      availability: (about['availability'] as String?) ?? 'open',
       email: (contact['email'] as String?) ?? '',
       githubUrl: (social['github'] as String?) ?? '',
       linkedinUrl: (social['linkedin'] as String?) ?? '',
@@ -49,9 +56,9 @@ class _ContactScreenState extends State<ContactScreen> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final titleSize = Responsive.value<double>(
       context,
-      mobile: 38,
-      tablet: 46,
-      desktop: 52,
+      mobile: 24,
+      tablet: 28,
+      desktop: 44,
     );
 
     return Container(
@@ -69,11 +76,9 @@ class _ContactScreenState extends State<ContactScreen> {
             return const ContactSectionSkeleton();
           }
           if (snapshot.hasError || !snapshot.hasData) {
-            return Padding(
-              padding: EdgeInsets.all(padding),
-              child: Text('Unable to load contact details right now.',
-                  style: t.body),
-            );
+            return SectionLoadError(
+                message: 'Unable to load contact details right now.',
+                onRetry: () => setState(() => _contentFuture = _loadContent()));
           }
 
           final content = snapshot.data!;
@@ -87,121 +92,48 @@ class _ContactScreenState extends State<ContactScreen> {
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       padding,
-                      isMobile ? 96 : 128,
+                      isMobile ? 32 : 128,
                       padding,
-                      isMobile ? 0 : AppSpacing.xxl,
+                      isMobile ? AppSpacing.md : AppSpacing.xxl,
                     ),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1160),
-                        child: isMobile
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _ContactIntro(
-                                    titleSize: titleSize,
-                                    isMobile: true,
-                                  ),
-                                  // Breathing room, then the robot sits
-                                  // between the paragraphs and the icons.
-                                  const SizedBox(height: AppSpacing.lg),
-                                  Center(
-                                    child: Image.asset('assets/1698535.png',
-                                        height: 132,
-                                        excludeFromSemantics: true),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  ContactLinksSection(
-                                    email: content.email,
-                                    githubUrl: content.githubUrl,
-                                    linkedinUrl: content.linkedinUrl,
-                                    spacing: 20,
-                                  ),
-                                ],
-                              )
-                            : LayoutBuilder(builder: (context, constraints) {
-                                if (constraints.maxWidth < 880) {
-                                  return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _ContactIntro(
-                                            titleSize: titleSize,
-                                            isMobile: false),
-                                        const SizedBox(height: AppSpacing.xl),
-                                        _ContactActions(content: content),
-                                      ]);
-                                }
-                                // The right column keeps its designed 420px stance
-                                // while it is wide enough for the contact links to
-                                // pair up two per row. Narrower desktop widths
-                                // (small tablets in landscape) stack the links
-                                // three rows tall, so the column sizes naturally
-                                // there instead of clipping.
-                                final rightWidth =
-                                    (constraints.maxWidth - AppSpacing.xxl) *
-                                        10 /
-                                        22;
-                                final roomy = rightWidth >= 400;
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    const Expanded(
-                                      flex: 12,
-                                      child: _ContactKeyboard(),
-                                    ),
-                                    const SizedBox(width: AppSpacing.xxl),
-                                    Expanded(
-                                      flex: 10,
-                                      child: roomy
-                                          ? SizedBox(
-                                              height: 420,
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  _ContactIntro(
-                                                    titleSize: titleSize,
-                                                    isMobile: false,
-                                                  ),
-                                                  const Spacer(),
-                                                  _ContactActions(
-                                                      content: content),
-                                                ],
-                                              ),
-                                            )
-                                          : Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                _ContactIntro(
-                                                  titleSize: titleSize,
-                                                  isMobile: false,
-                                                ),
-                                                const SizedBox(height: 48),
-                                                _ContactActions(
-                                                    content: content),
-                                              ],
-                                            ),
-                                    ),
-                                  ],
-                                );
-                              }),
+                        child: ContactLayout(
+                          heading: Semantics(
+                              header: true,
+                              child: Text("Let's Build Something",
+                                  style: t.display.copyWith(
+                                      color: t.button, fontSize: titleSize))),
+                          status:
+                              _StatusResume(availability: content.availability),
+                          copy: _ContactCopy(isMobile: isMobile),
+                          artwork: const _ContactKeyboard(),
+                          actions: ContactLinksSection(
+                            email: content.email,
+                            githubUrl: content.githubUrl,
+                            linkedinUrl: content.linkedinUrl,
+                            spacing: isMobile ? 4 : 8,
+                            compact: isMobile,
+                            evenlySpaced: true,
+                            onResumeTap: () =>
+                                ResumePreviewDialog.show(context),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  _ContactLandscape(details: isMobile ? content : null),
-                  if (!isMobile)
-                    Padding(
-                        padding: EdgeInsets.fromLTRB(padding, AppSpacing.md,
-                            padding, AppSpacing.xxl + bottomInset),
-                        child: ContactFooterLine(
-                          ownerName: content.ownerName,
-                          buildYear: content.buildYear,
-                          builtWith: content.builtWith,
-                          appVersion: content.appVersion,
-                          note: content.footerNote,
-                        )),
+                  Padding(
+                      padding: EdgeInsets.fromLTRB(padding, AppSpacing.md,
+                          padding, AppSpacing.md + bottomInset),
+                      child: ContactFooterLine(
+                        ownerName: content.ownerName,
+                        buildYear: content.buildYear,
+                        builtWith: content.builtWith,
+                        appVersion: content.appVersion,
+                        note: content.footerNote,
+                        fontSize: isMobile ? 10.5 : 11.5,
+                      )),
                 ]),
           );
         },
@@ -217,183 +149,42 @@ class _ContactKeyboard extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
           child: IgnorePointer(
         child: Center(
-          child: SizedBox.square(
-              dimension: 420,
+          child: SizedBox.expand(
               child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => const RadialGradient(
-                  radius: .72,
-                  colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0, .65, 1],
-                ).createShader(bounds),
-                child: Image.asset('assets/about_keyboard_orange.png',
-                    fit: BoxFit.contain, excludeFromSemantics: true),
-              )),
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => const RadialGradient(
+              radius: .72,
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, .65, 1],
+            ).createShader(bounds),
+            child: Image.asset('assets/about_keyboard_orange.png',
+                fit: BoxFit.contain, excludeFromSemantics: true),
+          )),
         ),
       ));
 }
 
-/// Full-width artwork is outside the contact copy's padded content column.
-/// On mobile the copyright and build details sit in the artwork's open sky,
-/// between the tree and the traveller above the ground line, so no separate
-/// footer block follows the illustration.
-class _ContactLandscape extends StatelessWidget {
-  final _ContactPageContent? details;
-
-  const _ContactLandscape({this.details});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTheme.of(context);
-    return LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxWidth < 600;
-      final height = constraints.maxWidth / (compact ? 2 : 3);
-      final detailLines = <Widget>[
-        if (details != null) ...[
-          if (details!.buildYear != null ||
-              details!.ownerName.trim().isNotEmpty)
-            Text(
-              '© ${details!.buildYear?.toString() ?? ''} ${details!.ownerName.trim()}'
-                  .trim(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: t.label
-                  .copyWith(fontSize: 10, color: t.textMuted, height: 1.5),
-            ),
-          if (details!.builtWith.trim().isNotEmpty ||
-              details!.appVersion.trim().isNotEmpty)
-            Text(
-              [
-                if (details!.builtWith.trim().isNotEmpty)
-                  'Built with ${details!.builtWith.trim()}',
-                if (details!.appVersion.trim().isNotEmpty)
-                  'Version ${details!.appVersion.trim()}',
-              ].join(' • '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: t.label
-                  .copyWith(fontSize: 10, color: t.textMuted, height: 1.5),
-            ),
-          if (details!.footerNote.trim().isNotEmpty)
-            Text(
-              details!.footerNote.trim(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: t.label
-                  .copyWith(fontSize: 10, color: t.textMuted, height: 1.5),
-            ),
-        ],
-      ];
-      return RepaintBoundary(
-        child: AspectRatio(
-          aspectRatio: compact ? 2 : 3,
-          child: Stack(children: [
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: Image.asset(
-                      compact
-                          ? 'assets/contact_tree_traveller_mobile.png'
-                          : 'assets/contact_tree_traveller_desktop.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true),
-                ),
-              ),
-            ),
-            if (compact && detailLines.isNotEmpty && height >= 120)
-              // The mobile artwork's open sky spans roughly 42-84% across,
-              // above the ground line at about 65% of its height. Viewports
-              // too narrow to hold the lines skip the overlay entirely
-              // rather than overflowing it.
-              Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    constraints.maxWidth * .42,
-                    height * .12,
-                    constraints.maxWidth * .16,
-                    height * .36,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: detailLines,
-                  ),
-                ),
-              ),
-          ]),
-        ),
-      );
-    });
-  }
-}
-
-class _ContactIntro extends StatelessWidget {
-  final double titleSize;
+class _ContactCopy extends StatelessWidget {
   final bool isMobile;
-
-  const _ContactIntro({
-    required this.titleSize,
-    required this.isMobile,
-  });
+  const _ContactCopy({required this.isMobile});
 
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            "Let's Build Something",
-            style: t.display.copyWith(color: t.button, fontSize: titleSize),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Have an idea, opportunity, or project to discuss?',
-          style: t.body.copyWith(
-              fontSize: isMobile ? 13 : 16, height: isMobile ? 1.6 : 1.4),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'I’m open to full-time roles, collaborations, and practical AI work.',
-          style: t.body.copyWith(
-              fontSize: isMobile ? 13 : 16, height: isMobile ? 1.6 : 1.4),
-        ),
-      ],
-    );
-  }
-}
-
-class _ContactActions extends StatelessWidget {
-  final _ContactPageContent content;
-
-  const _ContactActions({required this.content});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ContactLinksSection(
-          email: content.email,
-          githubUrl: content.githubUrl,
-          linkedinUrl: content.linkedinUrl,
-          spacing: AppSpacing.sm,
-          showLabels: true,
-          alignment: WrapAlignment.start,
-        ),
-      ],
-    );
+    final style = t.body.copyWith(fontSize: isMobile ? 13 : 16, height: 1.6);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Have an idea, opportunity, or project to discuss?', style: style),
+      const SizedBox(height: AppSpacing.xs),
+      Text(
+          'I’m open to full-time roles, collaborations, and practical AI work. Let’s talk.',
+          style: style),
+    ]);
   }
 }
 
 class _ContactPageContent {
   final String ownerName;
+  final String availability;
   final String email;
   final String githubUrl;
   final String linkedinUrl;
@@ -404,6 +195,7 @@ class _ContactPageContent {
 
   const _ContactPageContent({
     required this.ownerName,
+    required this.availability,
     required this.email,
     required this.githubUrl,
     required this.linkedinUrl,
@@ -412,4 +204,99 @@ class _ContactPageContent {
     required this.appVersion,
     required this.footerNote,
   });
+}
+
+/// Pulsing availability badge; Resume is a separate action below the copy.
+class _StatusResume extends StatefulWidget {
+  final String availability;
+
+  const _StatusResume({required this.availability});
+
+  @override
+  State<_StatusResume> createState() => _StatusResumeState();
+}
+
+class _StatusResumeState extends State<_StatusResume>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse;
+  final _motion = createAboutMotionPreference();
+  Timer? _pulseTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    // One gentle pulse every 2 seconds; the guard below keeps the dot
+    // completely static when reduced motion is preferred.
+    _pulseTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted &&
+          !_motion.value &&
+          !MediaQuery.disableAnimationsOf(context)) {
+        _pulse.forward(from: 0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    _pulseTimer?.cancel();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTheme.of(context);
+    final (color, label) = switch (widget.availability) {
+      'freelance' => (t.button, 'Available for Freelance'),
+      'unavailable' => (AppColors.danger, 'Not Available'),
+      _ => (AppColors.success, 'Open to Work'),
+    };
+    final mobile = Responsive.isMobile(context);
+    final narrowMobile = mobile && MediaQuery.sizeOf(context).width < 380;
+    final dotSize = mobile ? 8.0 : 10.0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: label,
+          child: FadeTransition(
+            opacity: TweenSequence<double>([
+              TweenSequenceItem(tween: Tween(begin: 1.0, end: .55), weight: 45),
+              TweenSequenceItem(tween: Tween(begin: .55, end: 1.0), weight: 55),
+            ]).animate(_pulse),
+            child: ScaleTransition(
+              scale: TweenSequence<double>([
+                TweenSequenceItem(
+                    tween: Tween(begin: 1.0, end: 1.14), weight: 45),
+                TweenSequenceItem(
+                    tween: Tween(begin: 1.14, end: 1.0), weight: 55),
+              ]).animate(_pulse),
+              child: Container(
+                width: dotSize,
+                height: dotSize,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+            child: Text(
+          label,
+          style: t.label.copyWith(
+            color: t.text,
+            fontSize: narrowMobile ? 10.5 : (mobile ? 11 : 12),
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0,
+            height: 1.3,
+          ),
+        )),
+      ],
+    );
+  }
 }
