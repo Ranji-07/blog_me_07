@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 /// Horizontal layout of the journey strip: the node centers along the curve,
 /// where the floating detail card anchors, and how wide the gap in the dotted
@@ -14,6 +15,20 @@ class JourneyLayout {
 
   const JourneyLayout(
       this.width, this.centers, this.cardCenter, this.gapWidth);
+
+  // Value equality lets TimelinePainter.shouldRepaint skip the dashed-path
+  // rebuild when a rebuild produces the same geometry.
+  @override
+  bool operator ==(Object other) =>
+      other is JourneyLayout &&
+      other.width == width &&
+      other.cardCenter == cardCenter &&
+      other.gapWidth == gapWidth &&
+      listEquals(other.centers, centers);
+
+  @override
+  int get hashCode =>
+      Object.hash(width, cardCenter, gapWidth, Object.hashAll(centers));
 
   factory JourneyLayout.closed(double width, int count, int lastSelected) {
     final centers = List.generate(count, (i) => width * (i + .5) / count);

@@ -10,7 +10,7 @@ from app.services.auth import get_current_admin
 router = APIRouter(prefix="/api/admin/assets", tags=["Admin assets"])
 UPLOAD_DIR = BASE_DIR / "uploaded_images"
 MAX_BYTES = 5 * 1024 * 1024
-ALLOWED = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/svg+xml": ".svg", "application/pdf": ".pdf"}
+ALLOWED = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "application/pdf": ".pdf"}
 TYPES = {"project_image", "company_logo", "skill_icon", "certification"}
 
 def _serialize(asset: Asset): return {"id": asset.id, "filename": asset.filename, "url": f"/images/{asset.filename}" if asset.is_public and asset.mime_type != "application/pdf" else None, "mime_type": asset.mime_type, "file_size": asset.file_size, "asset_type": asset.asset_type, "associated_project_id": asset.associated_project_id, "is_public": asset.is_public, "created_at": asset.created_at}
@@ -23,7 +23,6 @@ async def upload_asset(file: UploadFile = File(...), asset_type: str = Form(...)
     content = await file.read(MAX_BYTES + 1)
     if not content or len(content) > MAX_BYTES: raise HTTPException(413, "File must be between 1 byte and 5 MB")
     extension = ALLOWED[file.content_type]
-    if file.content_type == "image/svg+xml" and b"<svg" not in content[:500].lower(): raise HTTPException(415, "Invalid SVG")
     filename = f"{uuid4().hex}{extension}"
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     path = UPLOAD_DIR / filename

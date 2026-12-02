@@ -138,7 +138,7 @@
     figure button.shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     figure button.shot:hover { border-color: rgba(255, 168, 91, .55); }
     figure img {
-      display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+      display: block; width: 100%; height: auto; object-fit: contain;
       background: var(--surface);
     }
     figcaption {
@@ -165,8 +165,9 @@
       font-size: 11.5px; letter-spacing: .08em; color: var(--muted);
       background: none; border: none; padding: 8px; cursor: pointer;
     }
-    .lb-close { color: var(--text); border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 14px; }
+    .lb-close { min-width: 44px; min-height: 44px; color: var(--text); border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 14px; }
     .lb-close:hover { border-color: var(--accent); color: var(--accent); }
+    .lightbox button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .lb-stage {
       flex: 1; display: flex; align-items: center; justify-content: center;
       min-height: 0; position: relative;
@@ -405,6 +406,9 @@
       var img = document.getElementById('lb-img');
       var cap = document.getElementById('lb-cap');
       var count = document.getElementById('lb-count');
+      var closeButton = document.getElementById('lb-close');
+      var controls = Array.from(box.querySelectorAll('button'));
+      var background = document.querySelectorAll('body > nav, body > header, body > main, body > footer');
       var current = 0;
       var lastFocus = null;
 
@@ -423,7 +427,7 @@
       });
 
       function figureAt(i) { return shots[i].closest('figure'); }
-      function open(i) {
+      function render(i) {
         current = (i + shots.length) % shots.length;
         var figure = figureAt(current);
         var source = shots[current].querySelector('img');
@@ -431,31 +435,44 @@
         img.alt = source.alt;
         cap.textContent = figure.querySelector('figcaption').textContent.trim();
         count.textContent = (current + 1) + ' / ' + shots.length;
-        lastFocus = document.activeElement;
+      }
+      function open(i) {
+        lastFocus = shots[i];
+        render(i);
         box.classList.add('open');
         document.body.classList.add('lb-open');
         document.body.style.overflow = 'hidden';
-        document.getElementById('lb-close').focus();
+        background.forEach(function (region) { region.inert = true; });
+        closeButton.focus();
       }
       function close() {
         box.classList.remove('open');
         document.body.classList.remove('lb-open');
         document.body.style.overflow = '';
-        if (lastFocus) lastFocus.focus();
+        background.forEach(function (region) { region.inert = false; });
+        if (lastFocus) lastFocus.focus({ preventScroll: true });
+        lastFocus = null;
       }
-      function step(delta) { open(current + delta); }
+      function step(delta) { render(current + delta); }
 
       shots.forEach(function (button, i) {
         button.addEventListener('click', function () { open(i); });
       });
-      document.getElementById('lb-close').addEventListener('click', close);
+      closeButton.addEventListener('click', close);
       document.getElementById('lb-prev').addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
       document.getElementById('lb-next').addEventListener('click', function (e) { e.stopPropagation(); step(1); });
       box.addEventListener('click', function (e) { if (e.target === box || e.target.id === 'lb-stage') close(); });
 
       document.addEventListener('keydown', function (e) {
         if (!box.classList.contains('open')) return;
-        if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); close(); }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          var index = controls.indexOf(document.activeElement);
+          var next = index < 0 ? (e.shiftKey ? controls.length - 1 : 0)
+            : (index + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+          controls[next].focus();
+        }
+        else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); close(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       });

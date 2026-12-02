@@ -29,12 +29,11 @@ class AboutScreen extends StatefulWidget {
   State<AboutScreen> createState() => _AboutScreenState();
 }
 
-class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
+class _AboutScreenState extends State<AboutScreen> {
   final _panel = AboutPanelController();
   final _motionPreference = createAboutMotionPreference();
   final _terminalScroll = SkillsScrollController();
   final _terminalSlot = GlobalKey();
-  final _mobileContentKey = GlobalKey();
   final _biographyFocus = FocusNode(debugLabel: 'Read more about me');
   final _terminalFocus = FocusNode(debugLabel: 'Expand skills terminal');
   final _allSkillsFocus = FocusNode(debugLabel: 'View all skills');
@@ -43,46 +42,10 @@ class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
   Future<void>? _panelDone;
   int _request = 0;
 
-  /// True once the natural mobile column is known to fit the screen, letting
-  /// the honeycomb absorb the middle and the skill line sit just above the
-  /// bottom safe area without forcing extra section height.
-  bool _mobileFits = false;
-  double _mobileScale = 1.0;
-
   @override
   void initState() {
     super.initState();
     _profile = _load();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeMetrics() {
-    // Resizes and rotations re-run the fit decision on the next frame.
-    if (mounted) setState(() => _mobileFits = false);
-  }
-
-  void _measureMobileFit() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = _mobileContentKey.currentContext?.findRenderObject();
-      if (box is! RenderBox || !box.hasSize) return;
-      final height = MediaQuery.sizeOf(context).height;
-      final safeBottom = MediaQuery.paddingOf(context).bottom;
-      // Natural section height: content plus the fixed 48px top and
-      // 24px + safe-area bottom padding.
-      final natural = box.size.height + 72 + safeBottom;
-      final fits = natural <= height - 1;
-      final scale =
-          fits ? (1 + (height - natural) / 600).clamp(1.0, 1.15) : 1.0;
-      if (fits != _mobileFits ||
-          (fits && (scale - _mobileScale).abs() > .001)) {
-        setState(() {
-          _mobileFits = fits;
-          _mobileScale = scale;
-        });
-      }
-    });
   }
 
   Future<AboutProfile> _load() async {
@@ -193,7 +156,6 @@ class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
   void dispose() {
     _request++;
     _panel.dispose();
-    WidgetsBinding.instance.removeObserver(this);
     _motionPreference.dispose();
     _terminalScroll.dispose();
     _biographyFocus.dispose();
@@ -274,10 +236,8 @@ class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Mobile layout: the introduction stays near the top, the honeycomb takes
-  /// the flexible middle, and the skill line sits about 24px above the
-  /// bottom safe area when the content fits the screen. Shorter screens keep
-  /// the natural height and simply scroll — no forced section height.
+  /// Mobile About follows its content height. Fixed gaps keep the honeycomb
+  /// and its selected-name line connected to the introduction and skills.
   Widget _mobileLayout(AboutProfile profile) {
     final technologies = aboutTechnologies(profile.skillCategories);
     // Every technology with an available logo joins the honeycomb; core
@@ -294,51 +254,22 @@ class _AboutScreenState extends State<AboutScreen> with WidgetsBindingObserver {
             return 0;
           });
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    Widget summaryLine() => SkillsSummaryLine(
-          technologies: technologies,
-          focusNode: _allSkillsFocus,
-          onOpen: () =>
-              _open(AboutPanelKind.terminal, profile, _allSkillsFocus),
-        );
-    if (!_mobileFits) {
-      // First pass: render at natural size and measure after the frame.
-      _measureMobileFit();
-      return Padding(
-        padding: EdgeInsets.fromLTRB(16, 48, 16, 24 + safeBottom),
-        child: KeyedSubtree(
-          key: _mobileContentKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _story(profile, true, lineLimit: 3),
-              const SizedBox(height: 16),
-              CoreStackHoneycomb(technologies: logoTechnologies),
-              const SizedBox(height: 18),
-              summaryLine(),
-            ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 48, 16, 24 + safeBottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _story(profile, true, lineLimit: 3),
+          const SizedBox(height: 16),
+          CoreStackHoneycomb(technologies: logoTechnologies),
+          const SizedBox(height: 18),
+          SkillsSummaryLine(
+            technologies: technologies,
+            focusNode: _allSkillsFocus,
+            onOpen: () =>
+                _open(AboutPanelKind.terminal, profile, _allSkillsFocus),
           ),
-        ),
-      );
-    }
-    // Fits: the honeycomb absorbs the surplus in the flexible middle and
-    // grows slightly with it.
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 48, 16, 24 + safeBottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _story(profile, true, lineLimit: 3),
-            Expanded(
-              child: Center(
-                child: CoreStackHoneycomb(
-                    technologies: logoTechnologies, scale: _mobileScale),
-              ),
-            ),
-            summaryLine(),
-          ],
-        ),
+        ],
       ),
     );
   }

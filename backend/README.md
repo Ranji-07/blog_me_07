@@ -16,7 +16,7 @@ py -3.12 -m venv .venv312
 .\start-local.bat
 ```
 
-`init_db` validates `content/*.json` and inserts only records that do not already exist. It will not replace stored data. To deliberately synchronize existing JSON-backed records, run `python -m app.init_db --force`. `start-local.bat` applies pending migrations and performs the safe seed before starting the API. API: `http://127.0.0.1:8000`; API docs: `/docs`.
+`init_db` validates `content/*.json` and inserts only records that do not already exist. It will not replace stored data. To deliberately synchronize existing JSON-backed records, run `python -m app.init_db --force`. `start-local.bat` applies pending migrations and performs the safe seed before starting the API. API: `http://127.0.0.1:8000`; API docs: `/docs`, `/redoc`, and `/openapi.json`. These documentation routes are disabled when `APP_ENV=production`.
 
 For PostgreSQL, set `DATABASE_URL` in the ignored `.env`, for example:
 
@@ -32,7 +32,7 @@ The contact form saves the visitor's name, email, and message. It sends an owner
 
 1. In Google Cloud, enable the Gmail API, configure the OAuth consent screen, and create an **OAuth client ID for a Desktop app**. Use the Google account you want to send from as a test user if the consent screen requests one. Follow the [official Python setup](https://developers.google.com/workspace/gmail/api/quickstart/python).
 2. Download the client JSON into `backend/.secrets/gmail_client.json`. Never commit or share this file.
-3. In the ignored `backend/.env`, set `EMAIL_DELIVERY_MODE=gmail_api`, `ADMIN_EMAIL=ranjithvijay1225@gmail.com`, and `GMAIL_SENDER_EMAIL=ranjithvijay1225@gmail.com`. The optional paths `GMAIL_OAUTH_CLIENT_FILE` and `GMAIL_TOKEN_FILE` default to `.secrets/gmail_client.json` and `.secrets/gmail_token.json` relative to `backend/`.
+3. In the ignored `backend/.env`, set `EMAIL_DELIVERY_MODE=gmail_api`, `ADMIN_EMAIL=you@example.com`, and `GMAIL_SENDER_EMAIL=you@example.com` (use your own Gmail address). The optional paths `GMAIL_OAUTH_CLIENT_FILE` and `GMAIL_TOKEN_FILE` default to `.secrets/gmail_client.json` and `.secrets/gmail_token.json` relative to `backend/`.
 4. Run `.\.venv312\Scripts\python -m app.authorize_gmail` from `backend/`, sign in with the same Gmail account, and approve the send-only permission. The refresh token is saved in `backend/.secrets/gmail_token.json`. Treat it as a password and keep it in persistent private storage.
 5. Start the API, submit the contact form, and verify both inbox copies and their Reply-To addresses. The server returns an error when the owner notification fails. If the owner receives it but the visitor copy fails, the response reports that partial delivery.
 
@@ -44,9 +44,9 @@ Deployment needs the OAuth client and token files in private persistent storage.
 
 `POST /api/analytics/visit?page=/work` stores privacy-aware portfolio statistics. New records do not retain visitor IP addresses; they contain only coarse device/browser/OS data, the page, referrer hostname, and an optional hashed session hint. Set `ANALYTICS_RETENTION_DAYS` to control automatic retention cleanup.
 
-Authenticated administrators can use `/api/admin/analytics/overview`, `/pages`, `/projects`, and `/timeline`. The application exposes Prometheus-compatible process metrics at `GET /metrics`, including request volume, latency, HTTP errors, contact submissions, email delivery outcomes, and background-job failures.
+Authenticated administrators can use `/api/admin/analytics/overview`, `/pages`, `/projects`, and `/timeline`. The application exposes Prometheus-compatible process metrics at `GET /metrics` to authenticated administrators (send the admin bearer token), including request volume, latency, HTTP errors, contact submissions, email delivery outcomes, and background-job failures.
 
-For production, run FastAPI behind a TLS reverse proxy, set `DATABASE_URL` to PostgreSQL, apply `alembic upgrade head`, and scrape `/metrics` from Prometheus. Grafana can use that Prometheus source for dashboards. `/health` is the liveness probe; `/ready` checks database connectivity before a process receives traffic.
+For production, run FastAPI behind a TLS reverse proxy, set `DATABASE_URL` to PostgreSQL, apply `alembic upgrade head`, and scrape `/metrics` from Prometheus with an admin bearer token (tokens expire after `JWT_ACCESS_TOKEN_MINUTES`, so the scraper must refresh it). Grafana can use that Prometheus source for dashboards. `/health` is the liveness probe; `/ready` checks database connectivity before a process receives traffic.
 
 ## Content and admin data
 
@@ -54,7 +54,8 @@ For production, run FastAPI behind a TLS reverse proxy, set `DATABASE_URL` to Po
 schemas are in `app/schema_files/`; `email_template/JSON_FIELDS.md` lists
 current fields and values. Protected CMS endpoints edit About, Skills,
 Projects, and Journey records, and protected asset endpoints upload/list/delete
-images and documents. JSON bulk upload, emailed content approvals, and email
+JPEG, PNG, WebP, GIF, and PDF files. SVG uploads are rejected; any SVG already
+in `uploaded_images/` is served with a `Content-Security-Policy` that blocks scripts. JSON bulk upload, emailed content approvals, and email
 commands are not implemented. Existing historical database tables remain so
 old databases stay readable.
 
@@ -70,7 +71,7 @@ The command asks for a password without echoing it and stores only an Argon2 has
 
 ## Portfolio CMS API
 
-With the same bearer token, `/docs` provides protected CMS endpoints for About, Skills, Projects, and Journey events:
+With the same bearer token, `/docs` (development only) provides protected CMS endpoints for About, Skills, Projects, and Journey events:
 
 - `GET` and `PUT /api/admin/about`
 - `GET`, `POST`, `PUT`, and `DELETE /api/admin/skills`

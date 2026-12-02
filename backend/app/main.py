@@ -5,7 +5,7 @@ import json
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 
@@ -17,6 +17,7 @@ from app.routes.public import router as public_router
 from app.routes.assets import router as assets_router
 from app.database import SessionLocal
 from app.models import Asset
+from app.services.auth import get_current_admin
 from app.services.metrics import metrics
 
 class JsonFormatter(logging.Formatter):
@@ -35,13 +36,18 @@ async def lifespan(_: FastAPI):
     yield
     logger.info("application_stopped")
 
+def api_docs_config(environment: str) -> dict[str, str | None]:
+    if environment == "production":
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {"docs_url": "/docs", "redoc_url": "/redoc", "openapi_url": "/openapi.json"}
+
+
 app = FastAPI(
     title="Portfolio API",
     description="Professional Portfolio Management System with Email Control",
     version="2.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
     lifespan=lifespan,
+    **api_docs_config(settings.environment),
 )
 
 app.add_middleware(
@@ -81,7 +87,7 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-@app.get("/metrics", include_in_schema=False)
+@app.get("/metrics", include_in_schema=False, dependencies=[Depends(get_current_admin)])
 async def prometheus_metrics():
     return PlainTextResponse(metrics.render(), media_type="text/plain; version=0.0.4")
 
@@ -100,6 +106,13 @@ async def get_image(filename: str):
             raise HTTPException(status_code=404, detail="Image not found")
     finally:
         db.close()
+    if file_path.suffix == ".svg":
+        # SVG can carry inline script; block it if a legacy upload is opened directly in a browser.
+        return FileResponse(
+            file_path,
+            media_type="image/svg+xml",
+            headers={"Content-Security-Policy": "script-src 'none'; object-src 'none'; sandbox"},
+        )
     return FileResponse(file_path)
 
 

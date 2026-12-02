@@ -7,6 +7,7 @@ import 'package:portfolio/common/social/social_links.dart';
 import 'package:portfolio/common/widgets/section_load_error.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
+import 'package:portfolio/models/json_read.dart';
 import 'package:portfolio/services/about_motion_preference.dart';
 import 'package:portfolio/services/portfolio_api.dart';
 import 'package:portfolio/screens/resume_dialog.dart';
@@ -31,20 +32,20 @@ class _ContactScreenState extends State<ContactScreen> {
 
   Future<_ContactPageContent> _loadContent() async {
     final decoded = widget.cachedContent ?? await PortfolioApi.fetchAll();
-    final about = (decoded['about'] as Map<String, dynamic>?) ?? const {};
-    final contact = (decoded['contact'] as Map<String, dynamic>?) ?? const {};
-    final social = (contact['social'] as Map<String, dynamic>?) ?? const {};
-    final footer = (contact['footer'] as Map<String, dynamic>?) ?? const {};
+    final about = readMap(decoded['about']);
+    final contact = readMap(decoded['contact']);
+    final social = readMap(contact['social']);
+    final footer = readMap(contact['footer']);
     return _ContactPageContent(
-      ownerName: (about['name'] as String?) ?? '',
-      availability: (about['availability'] as String?) ?? 'open',
-      email: (contact['email'] as String?) ?? '',
-      githubUrl: (social['github'] as String?) ?? '',
-      linkedinUrl: (social['linkedin'] as String?) ?? '',
-      buildYear: footer['build_year'] as int?,
-      builtWith: (footer['built_with'] as String?) ?? '',
-      appVersion: (footer['app_version'] as String?) ?? '',
-      footerNote: (footer['note'] as String?) ?? '',
+      ownerName: readString(about['name']),
+      availability: readString(about['availability'], 'open'),
+      email: readString(contact['email']),
+      githubUrl: readString(social['github']),
+      linkedinUrl: readString(social['linkedin']),
+      buildYear: readInt(footer['build_year']),
+      builtWith: readString(footer['built_with']),
+      appVersion: readString(footer['app_version']),
+      footerNote: readString(footer['note']),
     );
   }
 
@@ -217,9 +218,8 @@ class _StatusResume extends StatefulWidget {
 }
 
 class _StatusResumeState extends State<_StatusResume>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ReducedMotionState {
   late final AnimationController _pulse;
-  final _motion = createAboutMotionPreference();
   Timer? _pulseTimer;
 
   @override
@@ -232,9 +232,7 @@ class _StatusResumeState extends State<_StatusResume>
     // One gentle pulse every 2 seconds; the guard below keeps the dot
     // completely static when reduced motion is preferred.
     _pulseTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (mounted &&
-          !_motion.value &&
-          !MediaQuery.disableAnimationsOf(context)) {
+      if (mounted && !reduceMotion) {
         _pulse.forward(from: 0);
       }
     });
@@ -244,7 +242,6 @@ class _StatusResumeState extends State<_StatusResume>
   void dispose() {
     _pulse.dispose();
     _pulseTimer?.cancel();
-    _motion.dispose();
     super.dispose();
   }
 

@@ -150,7 +150,9 @@
             "url": "https://ranji-07.github.io/blog_me_07/"
           }
         ],
-        "images": [],
+        "images": [
+          "assets/images/projects/cicd_pipeline.webp"
+        ],
         "github": "https://github.com/Ranji-07/blog_me_07",
         "live_demo": "https://ranji-07.github.io/blog_me_07/",
         "status": "published"
@@ -228,7 +230,9 @@
             ]
           }
         ],
-        "images": [],
+        "images": [
+          "assets/images/projects/container_cluster.webp"
+        ],
         "github": "https://github.com/Ranji-07/Trend_loadblancer",
         "live_demo": "https://ranji-07.github.io/blog_me_07/showcase/aws-eks-cicd/",
         "status": "published"
@@ -276,7 +280,9 @@
             "images": []
           }
         ],
-        "images": [],
+        "images": [
+          "assets/images/projects/mobile_app_device.webp"
+        ],
         "github": "https://github.com/vsrooban/doctor-appointment-app",
         "live_demo": "",
         "status": "published"
@@ -332,7 +338,9 @@
           "Vehicle detection and tracking",
           "Real-time analytics and alerting"
         ],
-        "images": [],
+        "images": [
+          "assets/images/projects/data_pipeline.webp"
+        ],
         "github": "",
         "live_demo": "",
         "status": "published"
@@ -352,7 +360,7 @@
         "timeline_date": "2024-05-01",
         "organization": "B.E. IT",
         "title": "Bachelor of Engineering - Information Technology",
-        "timeline_label": "CGPA 7",
+        "timeline_label": "B.E. Information Technology",
         "description": "Graduated from Annamalai University with CGPA 7 and earned the NCC C Certificate.",
         "technologies": [],
         "highlights": [
@@ -428,7 +436,7 @@
         "timeline_date": "2025-11-01",
         "organization": "Buddi.AI",
         "title": "Software Development Engineer",
-        "timeline_label": "SDE",
+        "timeline_label": "Software Development Engineer",
         "current": true,
         "description": "Building AI-integrated production systems, Python data pipelines, medical-data analytics workflows, and Scala/LLM processing features.",
         "technologies": [

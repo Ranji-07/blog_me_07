@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:portfolio/core/responsive.dart';
 
 /// Shared geometry for Contact and its loading placeholder.
 class ContactLayout extends StatelessWidget {
@@ -20,8 +21,9 @@ class ContactLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       LayoutBuilder(builder: (context, constraints) {
-        final mobile = MediaQuery.sizeOf(context).width < 600;
-        final desktop = MediaQuery.sizeOf(context).width >= 1024;
+        // Decides by the width this layout is given, not the screen width.
+        final mobile = constraints.maxWidth < Breakpoints.tablet;
+        final desktop = constraints.maxWidth >= Breakpoints.desktop;
         final header =
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: heading),

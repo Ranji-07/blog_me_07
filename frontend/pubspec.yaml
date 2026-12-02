@@ -1,5 +1,5 @@
 name: portfolio
-description: "Personal portfolio of Ranjith V P — Flutter web, deployed as a static site."
+description: "Personal portfolio of Ranjith V P."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -32,15 +32,16 @@ dependencies:
     sdk: flutter
 
   font_awesome_flutter: ^11.0.0
-  url_launcher: ^6.3.1
+  url_launcher: ^6.3.2
   http: ^1.5.0
-  google_fonts: ^6.1.0
-  flutter_svg: ^2.0.17
+  google_fonts: ^8.1.0
+  flutter_svg: ^2.3.0
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   
 
 # For information on the generic Dart part of this file, see the
@@ -58,6 +59,8 @@ flutter:
   assets:
     - assets/
     - assets/images/technologies/
+    - assets/images/projects/
+    - assets/paper/
     - assets/showcase/
     - config/portfolio.json
     

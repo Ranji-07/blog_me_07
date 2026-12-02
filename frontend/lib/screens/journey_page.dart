@@ -78,6 +78,9 @@ class _JourneyPageState extends State<JourneyPage> {
     final blogEntries = (blogSection['entries'] as List<dynamic>? ?? const [])
         .whereType<Map<String, dynamic>>()
         .map(BlogWorkspaceEntry.fromJson)
+        .where((entry) =>
+            entry.status.toLowerCase() == 'published' &&
+            entry.url.trim().isNotEmpty)
         .toList();
 
     return _WorkPageContent(
