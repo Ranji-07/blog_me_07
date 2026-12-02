@@ -268,8 +268,6 @@ class _ProjectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    final hasLink = project.githubUrl.startsWith('https://') ||
-        project.demoUrl.startsWith('https://');
     return InkWell(
       onTap: () => _showProjectDetails(context, project),
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -286,7 +284,7 @@ class _ProjectRow extends StatelessWidget {
               ),
             ),
             Text(
-              hasLink ? 'source ↗' : 'details →',
+              'details',
               style: t.label.copyWith(fontSize: 11, color: t.textMuted),
             ),
           ],
