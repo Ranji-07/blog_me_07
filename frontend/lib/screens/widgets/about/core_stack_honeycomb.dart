@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/models/technology.dart';
 import 'technology_icon.dart';
@@ -65,93 +66,120 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
     final duration = _dragging || MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 250);
-    return Semantics(
-      label:
-          'Core technology explorer. Drag to pan or select a named technology.',
-      child: LayoutBuilder(builder: (context, constraints) {
-        final center = Offset(constraints.maxWidth / 2, 154 * s);
-        Widget bubble(int i) {
-          final technology = widget.technologies[i];
-          final relative = point(i) + _pan;
-          final position = center + relative;
-          return AnimatedPositioned(
-            duration: duration,
-            curve: Curves.easeOut,
-            left: position.dx - bubbleSize / 2,
-            top: position.dy - bubbleSize / 2,
-            width: bubbleSize,
-            height: bubbleSize,
-            child: MergeSemantics(
-                child: Semantics(
-              label: 'Select ${technology.canonicalName}',
-              selected: selected == i,
-              child: Tooltip(
-                message: technology.canonicalName,
-                excludeFromSemantics: true,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    shape: const CircleBorder(),
-                    // Bare symbols like the desktop icon rows: no tile or
-                    // box behind the logos at any state; the selected one
-                    // stands out through size and its brand colours.
-                    backgroundColor: Colors.transparent,
-                  ),
-                  onPressed: () => setState(() {
-                    _dragging = false;
-                    _pan = -point(i);
-                  }),
-                  child: Center(
-                    child: TechnologyIcon(
-                        technology: technology,
-                        size: (selected == i ? 36.0 : 30.0) * s,
-                        selected: selected == i,
-                        removeServiceBackground: true),
-                  ),
-                ),
-              ),
-            )),
-          );
+    return Focus(
+      descendantsAreTraversable: false,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+          return KeyEventResult.ignored;
         }
-
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onPanStart: (_) => setState(() => _dragging = true),
-          onPanUpdate: (event) => setState(() {
-            _pan = Offset((_pan.dx + event.delta.dx).clamp(-140.0, 140.0),
-                (_pan.dy + event.delta.dy).clamp(-130.0, 130.0));
-          }),
-          onPanEnd: (_) => setState(() => _dragging = false),
-          onPanCancel: () => setState(() => _dragging = false),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                  height: 328 * s,
-                  child: ClipRect(
-                      child: Stack(children: [
-                    for (var i = 0; i < count; i++)
-                      if (i != selected) bubble(i),
-                    bubble(selected),
-                  ]))),
-              // The selected name sits in its own clear line below the field
-              // instead of on a chip overlapping the icons underneath.
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 20,
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: Text(
-                      widget.technologies[selected].canonicalName,
-                      style: aboutMono(t, size: 11, color: aboutAccent(t)),
+        final delta = switch (event.logicalKey) {
+          LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
+          LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
+          _ => 0,
+        };
+        if (delta == 0) return KeyEventResult.ignored;
+        setState(() => _pan = -point((selected + delta) % count));
+        return KeyEventResult.handled;
+      },
+      child: Semantics(
+        label:
+            'Core technology explorer. Use arrow keys or select a technology.',
+        value: widget.technologies[selected].canonicalName,
+        child: LayoutBuilder(builder: (context, constraints) {
+          final center = Offset(constraints.maxWidth / 2, 154 * s);
+          Widget bubble(int i) {
+            final technology = widget.technologies[i];
+            final relative = point(i) + _pan;
+            final position = center + relative;
+            return AnimatedPositioned(
+              duration: duration,
+              curve: Curves.easeOut,
+              left: position.dx - bubbleSize / 2,
+              top: position.dy - bubbleSize / 2,
+              width: bubbleSize,
+              height: bubbleSize,
+              child: MergeSemantics(
+                  child: Semantics(
+                label: 'Select ${technology.canonicalName}',
+                selected: selected == i,
+                child: Tooltip(
+                  message: technology.canonicalName,
+                  excludeFromSemantics: true,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      shape: const CircleBorder(),
+                      // Bare symbols like the desktop icon rows: no tile or
+                      // box behind the logos at any state; the selected one
+                      // stands out through size and its brand colours.
+                      backgroundColor: Colors.transparent,
+                    ),
+                    onPressed: () => setState(() {
+                      _dragging = false;
+                      _pan = -point(i);
+                    }),
+                    child: Center(
+                      child: TechnologyIcon(
+                          technology: technology,
+                          size: (selected == i ? 36.0 : 30.0) * s,
+                          selected: selected == i,
+                          removeServiceBackground: true),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      }),
+              )),
+            );
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (_) => setState(() => _dragging = true),
+            onPanUpdate: (event) => setState(() {
+              _pan = Offset((_pan.dx + event.delta.dx).clamp(-140.0, 140.0),
+                  (_pan.dy + event.delta.dy).clamp(-130.0, 130.0));
+            }),
+            onPanEnd: (_) => setState(() => _dragging = false),
+            onPanCancel: () => setState(() => _dragging = false),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Builder(
+                    builder: (context) => DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            border: Focus.of(context).hasPrimaryFocus
+                                ? Border.all(color: aboutAccent(t), width: 2)
+                                : null,
+                          ),
+                          child: SizedBox(
+                              height: 328 * s,
+                              child: ClipRect(
+                                  child: Stack(children: [
+                                for (var i = 0; i < count; i++)
+                                  if (i != selected) bubble(i),
+                                bubble(selected),
+                              ]))),
+                        )),
+                // The selected name sits in its own clear line below the field
+                // instead of on a chip overlapping the icons underneath.
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 20,
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: Text(
+                        widget.technologies[selected].canonicalName,
+                        style: aboutMono(t, size: 11, color: aboutAccent(t)),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

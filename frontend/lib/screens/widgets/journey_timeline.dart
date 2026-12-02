@@ -32,6 +32,8 @@ class _JourneyTimelineState extends State<JourneyTimeline>
   final _portal = OverlayPortalController();
   final _frame = GlobalKey();
   final _closeFocus = FocusNode(debugLabel: 'journey-card-close');
+  final _entryFocus = <FocusNode>[];
+  int _activeEntry = 0;
   ScrollPosition? _pageScroll;
   JourneyLayout? _target;
   int? _selected;
@@ -48,6 +50,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
   @override
   void initState() {
     super.initState();
+    _syncEntryFocus();
     _pulse = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1600));
     HardwareKeyboard.instance.addHandler(_handleKey);
@@ -87,6 +90,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
   @override
   void didUpdateWidget(covariant JourneyTimeline oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncEntryFocus();
     if (_selected != null && _selected! >= widget.entries.length) _close();
   }
 
@@ -98,8 +102,49 @@ class _JourneyTimelineState extends State<JourneyTimeline>
     _exitFade?.cancel();
     _pulse.dispose();
     _closeFocus.dispose();
+    for (final node in _entryFocus) {
+      node.dispose();
+    }
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _syncEntryFocus() {
+    final count = widget.entries.length;
+    while (_entryFocus.length > count) {
+      _entryFocus.removeLast().dispose();
+    }
+    while (_entryFocus.length < count) {
+      _entryFocus.add(FocusNode());
+    }
+    if (_activeEntry >= count) _activeEntry = 0;
+    for (var i = 0; i < count; i++) {
+      _entryFocus[i].skipTraversal = i != _activeEntry;
+    }
+  }
+
+  KeyEventResult _moveEntryFocus(FocusNode node, KeyEvent event) {
+    if (_entryFocus.isEmpty ||
+        (event is! KeyDownEvent && event is! KeyRepeatEvent)) {
+      return KeyEventResult.ignored;
+    }
+    final delta = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.arrowRight => 1,
+      _ => 0,
+    };
+    if (delta == 0) return KeyEventResult.ignored;
+    final next =
+        _entryFocus[(_activeEntry + delta).clamp(0, _entryFocus.length - 1)];
+    next.requestFocus();
+    final target = next.context;
+    if (target != null) {
+      Scrollable.ensureVisible(target,
+          alignmentPolicy: delta < 0
+              ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
+              : ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    }
+    return KeyEventResult.handled;
   }
 
   void _cancelHoverClose() => _hoverClose?.cancel();
@@ -137,8 +182,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
     if (_closing) return;
     _exitFade?.cancel();
     // See _hoverNode: swallow the phantom re-entry that follows the fade.
-    _hoverMutedUntil =
-        DateTime.now().add(const Duration(milliseconds: 600));
+    _hoverMutedUntil = DateTime.now().add(const Duration(milliseconds: 600));
     if (MediaQuery.disableAnimationsOf(context)) {
       _portal.hide();
       setState(() {
@@ -234,39 +278,43 @@ class _JourneyTimelineState extends State<JourneyTimeline>
           controller: _portal,
           overlayChildBuilder: (_) => _overlayCard(cardWidth),
           child: LayoutBuilder(builder: (context, constraints) {
-              _viewportWidth = constraints.maxWidth;
-              final count = widget.entries.length;
-              final width = math.max(constraints.maxWidth, count * 148.0);
-              final closed = JourneyLayout.closed(width, count, _lastSelected);
-              _target = _selected == null
-                  ? closed
-                  : JourneyLayout.open(width, count, _selected!, cardWidth);
-              return SizedBox(
-                key: _frame,
-                height: mobile ? 162 : 154,
-                child: NotificationListener<ScrollStartNotification>(
-                  onNotification: (notification) {
-                    if (notification.dragDetails != null) _close();
-                    return false;
-                  },
-                  child: Scrollbar(
+            _viewportWidth = constraints.maxWidth;
+            final count = widget.entries.length;
+            final width = math.max(constraints.maxWidth, count * 148.0);
+            final closed = JourneyLayout.closed(width, count, _lastSelected);
+            _target = _selected == null
+                ? closed
+                : JourneyLayout.open(width, count, _selected!, cardWidth);
+            return SizedBox(
+              key: _frame,
+              height: mobile ? 162 : 154,
+              child: NotificationListener<ScrollStartNotification>(
+                onNotification: (notification) {
+                  if (notification.dragDetails != null) _close();
+                  return false;
+                },
+                child: Scrollbar(
+                  controller: _scroll,
+                  // Mobile keeps the curved strip clean: swipe alone navigates.
+                  thumbVisibility: !mobile && width > constraints.maxWidth,
+                  child: SingleChildScrollView(
                     controller: _scroll,
-                    // Mobile keeps the curved strip clean: swipe alone navigates.
-                    thumbVisibility: !mobile && width > constraints.maxWidth,
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      scrollDirection: Axis.horizontal,
-                      child: TweenAnimationBuilder<JourneyLayout>(
-                        tween: JourneyLayoutTween(begin: closed, end: _target!),
-                        duration: duration,
-                        curve: Curves.easeInOutCubic,
-                        builder: (context, layout, _) => SizedBox(
-                          width: layout.width,
-                          height: mobile ? 162 : 154,
+                    scrollDirection: Axis.horizontal,
+                    child: TweenAnimationBuilder<JourneyLayout>(
+                      tween: JourneyLayoutTween(begin: closed, end: _target!),
+                      duration: duration,
+                      curve: Curves.easeInOutCubic,
+                      builder: (context, layout, _) => SizedBox(
+                        width: layout.width,
+                        height: mobile ? 162 : 154,
+                        child: Focus(
+                          canRequestFocus: false,
+                          onKeyEvent: _moveEntryFocus,
                           child: Stack(children: [
                             Positioned.fill(
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
+                                excludeFromSemantics: true,
                                 onTap: _close,
                                 child: CustomPaint(
                                   painter: TimelinePainter(
@@ -290,6 +338,14 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                                 width: 136,
                                 height: 150,
                                 child: TimelineNode(
+                                  focusNode: _entryFocus[i],
+                                  onFocused: () {
+                                    if (i == _activeEntry) return;
+                                    _entryFocus[_activeEntry].skipTraversal =
+                                        true;
+                                    _activeEntry = i;
+                                    _entryFocus[i].skipTraversal = false;
+                                  },
                                   entry: widget.entries[i],
                                   lineY: journeyNodeY(i, count),
                                   labelAbove: i.isEven,
@@ -307,8 +363,9 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                     ),
                   ),
                 ),
-              );
-            }),
+              ),
+            );
+          }),
         ),
       ),
     );
@@ -378,6 +435,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
                 onTap: _close,
                 child: const SizedBox.expand(),
               ),

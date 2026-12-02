@@ -23,6 +23,8 @@ class TimelineNode extends StatefulWidget {
   final Animation<double>? glow;
 
   final VoidCallback onTap;
+  final FocusNode? focusNode;
+  final VoidCallback? onFocused;
   final void Function(bool inside, PointerDeviceKind kind) onHover;
 
   const TimelineNode({
@@ -33,6 +35,8 @@ class TimelineNode extends StatefulWidget {
     required this.selected,
     this.hoverEnabled = false,
     this.glow,
+    this.focusNode,
+    this.onFocused,
     required this.onTap,
     required this.onHover,
   });
@@ -62,8 +66,8 @@ class _TimelineNodeState extends State<TimelineNode> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: active ? accent : t.background,
-            border: Border.all(
-                color: active ? accent : t.textMuted, width: 1.5),
+            border:
+                Border.all(color: active ? accent : t.textMuted, width: 1.5),
           ),
           child: Icon(
             _kindIcon,
@@ -106,8 +110,8 @@ class _TimelineNodeState extends State<TimelineNode> {
     final label = Column(mainAxisSize: MainAxisSize.min, children: [
       Text(widget.entry.shortDate,
           textAlign: TextAlign.center,
-          style: t.label.copyWith(
-              fontSize: 11, color: active ? accent : t.textMuted)),
+          style: t.label
+              .copyWith(fontSize: 11, color: active ? accent : t.textMuted)),
       const SizedBox(height: 3),
       Text(widget.entry.label,
           maxLines: 2,
@@ -115,8 +119,7 @@ class _TimelineNodeState extends State<TimelineNode> {
           textAlign: TextAlign.center,
           style: t.label.copyWith(color: t.text)),
       if (widget.entry.isCurrent)
-        Text('PRESENT',
-            style: t.label.copyWith(fontSize: 10, color: accent)),
+        Text('PRESENT', style: t.label.copyWith(fontSize: 10, color: accent)),
     ]);
 
     return MergeSemantics(
@@ -125,19 +128,21 @@ class _TimelineNodeState extends State<TimelineNode> {
         selected: widget.selected,
         label: 'Show details for ${widget.entry.title}',
         child: FocusableActionDetector(
+          focusNode: widget.focusNode,
           shortcuts: const {
             SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
           },
           actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
+            ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
               widget.onTap();
               return null;
             })
           },
-          onFocusChange: (hasFocus) =>
-              setState(() => _focused = hasFocus),
+          onFocusChange: (hasFocus) {
+            setState(() => _focused = hasFocus);
+            if (hasFocus) widget.onFocused?.call();
+          },
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
             onEnter: (event) {
