@@ -49,40 +49,42 @@ class FloatingDetailCard extends StatelessWidget {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 4),
-                    child: Row(children: [
-                      Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                              color: t.button, shape: BoxShape.circle)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: Text(entry.kind.toUpperCase(),
-                              style: t.label
-                                  .copyWith(fontSize: 11, color: t.button))),
-                      IconButton(
-                          tooltip: 'Close journey details',
-                          focusNode: closeFocusNode,
-                          onPressed: onClose,
-                          icon: const Icon(Icons.close_rounded, size: 20)),
-                    ]),
-                  ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 16, right: 4),
+                child: Row(children: [
+                  Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                          color: t.button, shape: BoxShape.circle)),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: SingleChildScrollView(
-                      key: ValueKey(
-                          'journey-details-${entry.sortDate}-${entry.title}'),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                      child: Text(entry.kind.toUpperCase(),
+                          style:
+                              t.label.copyWith(fontSize: 11, color: t.button))),
+                  IconButton(
+                      tooltip: 'Close journey details',
+                      visualDensity: VisualDensity.standard,
+                      constraints:
+                          const BoxConstraints.tightFor(width: 44, height: 44),
+                      focusNode: closeFocusNode,
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close_rounded, size: 20)),
+                ]),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  key: ValueKey(
+                      'journey-details-${entry.sortDate}-${entry.title}'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(entry.date,
-                            style:
-                                t.label.copyWith(fontSize: 11, color: t.button)),
+                            style: t.label
+                                .copyWith(fontSize: 11, color: t.button)),
                         const SizedBox(height: 6),
                         Text(entry.title,
                             style: t.subheading.copyWith(fontSize: 16)),
@@ -99,8 +101,7 @@ class FloatingDetailCard extends StatelessWidget {
                           Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text('• $item',
-                                  style:
-                                      t.body.copyWith(fontSize: 12))),
+                                  style: t.body.copyWith(fontSize: 12))),
                         if (entry.technologies.isNotEmpty) ...[
                           const SizedBox(height: 12),
                           Text(entry.technologies.join(' · '),
@@ -111,14 +112,14 @@ class FloatingDetailCard extends StatelessWidget {
                           TextButton.icon(
                               onPressed: () =>
                                   openSecureExternalLink(entry.link),
-                              icon:
-                                  const Icon(Icons.open_in_new_rounded, size: 14),
+                              icon: const Icon(Icons.open_in_new_rounded,
+                                  size: 14),
                               label: const Text('View Credential')),
                         ],
                       ]),
-                    ),
-                  ),
-                ]),
+                ),
+              ),
+            ]),
           ),
         ),
       ),

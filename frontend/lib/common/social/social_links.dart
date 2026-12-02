@@ -554,6 +554,7 @@ class _ContactIconButtonState extends State<_ContactIconButton> {
 
     return Tooltip(
       message: widget.tooltip,
+      excludeFromSemantics: true,
       triggerMode: TooltipTriggerMode.manual,
       waitDuration: const Duration(milliseconds: 250),
       showDuration: const Duration(seconds: 3),
@@ -655,6 +656,7 @@ class _ContactIconButtonState extends State<_ContactIconButton> {
                                           color: iconColor, size: 18),
                                     const SizedBox(width: AppSpacing.sm),
                                     Text(widget.actionLabel!,
+                                        semanticsLabel: '',
                                         style:
                                             t.label.copyWith(color: iconColor)),
                                   ],
@@ -802,7 +804,8 @@ class _ContactActionDialog extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(),
                       tooltip: 'Close',
                       constraints:
-                          const BoxConstraints.tightFor(width: 32, height: 32),
+                          const BoxConstraints.tightFor(width: 44, height: 44),
+                      visualDensity: VisualDensity.standard,
                       padding: EdgeInsets.zero,
                       icon: Icon(Icons.close_rounded, color: t.textMuted),
                     ),

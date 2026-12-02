@@ -831,9 +831,9 @@ class _LandingResumeButtonState extends State<_LandingResumeButton> {
     final mobile = Responsive.isMobile(context);
     return Semantics(
       button: true,
-      label: 'View Resume',
       child: Tooltip(
         message: 'View Resume',
+        excludeFromSemantics: true,
         child: InkWell(
           onTap: _showResume,
           onFocusChange: (hasFocus) {
@@ -843,6 +843,7 @@ class _LandingResumeButtonState extends State<_LandingResumeButton> {
           child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: mobile ? 13 : 14, vertical: mobile ? 10 : 9),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.full),
               border: Border.all(
@@ -860,6 +861,7 @@ class _LandingResumeButtonState extends State<_LandingResumeButton> {
                 const SizedBox(width: 7),
                 Text(
                   _done ? 'Saved' : 'Resume',
+                  semanticsLabel: 'View Resume',
                   style: t.label.copyWith(
                     color: t.text,
                     fontSize: mobile ? 12 : 13,

@@ -271,23 +271,25 @@ class _ProjectRow extends StatelessWidget {
     return InkWell(
       onTap: () => _showProjectDetails(context, project),
       borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Padding(
-        padding:
-            const EdgeInsets.symmetric(vertical: 6, horizontal: AppSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                '└── ${_fileName(project.title)}',
-                overflow: TextOverflow.ellipsis,
-                style: t.label.copyWith(color: t.text),
+      child: SizedBox(
+        height: 44,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '└── ${_fileName(project.title)}',
+                  overflow: TextOverflow.ellipsis,
+                  style: t.label.copyWith(color: t.text),
+                ),
               ),
-            ),
-            Text(
-              'details',
-              style: t.label.copyWith(fontSize: 11, color: t.textMuted),
-            ),
-          ],
+              Text(
+                'details',
+                style: t.label.copyWith(fontSize: 11, color: t.textMuted),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -316,6 +318,10 @@ class _BlogRow extends StatelessWidget {
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        visualDensity: VisualDensity.standard,
+                      ),
                       child: const Text('Close'))
                 ],
               ),
@@ -363,7 +369,7 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => EscapeDismiss(
-      child: AlertDialog(
+      child: Dialog(
         // Shares the deck's surface system so the desktop dialog matches the
         // mobile detail sheet.
         backgroundColor: ProjectDeckStyle.surface,
@@ -371,86 +377,112 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: ProjectDeckStyle.hairline),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(project.title, style: ProjectDeckStyle.heading(size: 20)),
-            if (project.period.isNotEmpty || project.association.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  [
-                    if (project.period.isNotEmpty) project.period,
-                    if (project.association.isNotEmpty) project.association,
-                  ].join('  ·  '),
-                  style: ProjectDeckStyle.mono(size: 11),
-                ),
-              ),
-          ],
-        ),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
+        child: SizedBox(
+          width: 480,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(project.category.toUpperCase(),
-                    style: ProjectDeckStyle.mono(
-                            size: 11, color: ProjectDeckStyle.accent)
-                        .copyWith(letterSpacing: 1.5)),
-                const SizedBox(height: AppSpacing.sm),
-                Text(description, style: ProjectDeckStyle.body()),
-                ProjectRichBody(project: project),
-                if (project.bullets.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text('What it does',
-                      style: ProjectDeckStyle.heading(size: 16)),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final bullet in project.bullets.take(3))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 8, right: 12),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                  color: ProjectDeckStyle.accent,
-                                  shape: BoxShape.circle),
-                              child: SizedBox.square(dimension: 5),
-                            ),
-                          ),
-                          Expanded(
-                              child:
-                                  Text(bullet, style: ProjectDeckStyle.body())),
-                        ],
-                      ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      namesRoute: true,
+                      header: true,
+                      child: Text(project.title,
+                          style: ProjectDeckStyle.heading(size: 20)),
                     ),
-                ],
-                ProjectLinksRow(project: project),
-                if (project.technologies.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final technology in project.technologies)
-                        ProjectStackChip(technology: technology),
-                    ],
+                    if (project.period.isNotEmpty ||
+                        project.association.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          [
+                            if (project.period.isNotEmpty) project.period,
+                            if (project.association.isNotEmpty)
+                              project.association,
+                          ].join('  ·  '),
+                          style: ProjectDeckStyle.mono(size: 11),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(project.category.toUpperCase(),
+                            style: ProjectDeckStyle.mono(
+                                    size: 11, color: ProjectDeckStyle.accent)
+                                .copyWith(letterSpacing: 1.5)),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(description, style: ProjectDeckStyle.body()),
+                        ProjectRichBody(project: project),
+                        if (project.bullets.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text('What it does',
+                              style: ProjectDeckStyle.heading(size: 16)),
+                          const SizedBox(height: AppSpacing.sm),
+                          for (final bullet in project.bullets.take(3))
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 8, right: 12),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                          color: ProjectDeckStyle.accent,
+                                          shape: BoxShape.circle),
+                                      child: SizedBox.square(dimension: 5),
+                                    ),
+                                  ),
+                                  Expanded(
+                                      child: Text(bullet,
+                                          style: ProjectDeckStyle.body())),
+                                ],
+                              ),
+                            ),
+                        ],
+                        ProjectLinksRow(project: project),
+                        if (project.technologies.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final technology in project.technologies)
+                                ProjectStackChip(technology: technology),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        visualDensity: VisualDensity.standard,
+                      ),
+                      child: const Text('Close')),
+                ),
               ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close')),
-        ],
       ),
     ),
   );

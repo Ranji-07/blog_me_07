@@ -106,6 +106,8 @@ class _ProjectDetailSheetState extends State<ProjectDetailSheet> {
                         onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
                             foregroundColor: ProjectDeckStyle.text,
+                            minimumSize: const Size(44, 44),
+                            visualDensity: VisualDensity.standard,
                             backgroundColor: ProjectDeckStyle.raised,
                             shape: const StadiumBorder(
                                 side: BorderSide(
@@ -322,6 +324,7 @@ class ProjectLinksRow extends StatelessWidget {
               label: 'Open ${link.label} in a new tab',
               child: Tooltip(
                 message: link.url,
+                excludeFromSemantics: true,
                 child: OutlinedButton.icon(
                   onPressed: () => openSecureExternalLink(link.url),
                   style: OutlinedButton.styleFrom(
@@ -333,6 +336,7 @@ class ProjectLinksRow extends StatelessWidget {
                   icon: Icon(_iconFor(link.label),
                       size: 16, color: ProjectDeckStyle.accent),
                   label: Text(link.label,
+                      semanticsLabel: '',
                       style: ProjectDeckStyle.mono(
                           size: 11, color: ProjectDeckStyle.text)),
                 ),

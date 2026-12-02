@@ -288,6 +288,9 @@ class _AboutFloatingPanelState extends State<AboutFloatingPanel> {
                             IconButton(
                                 autofocus: true,
                                 tooltip: 'Close About panel',
+                                visualDensity: VisualDensity.standard,
+                                constraints: const BoxConstraints.tightFor(
+                                    width: 44, height: 44),
                                 onPressed: panel.close,
                                 icon: Icon(Icons.close_rounded,
                                     color: widget.terminal
@@ -343,6 +346,8 @@ class _AboutFloatingPanelState extends State<AboutFloatingPanel> {
                                   )),
                                   TextButton(
                                       style: TextButton.styleFrom(
+                                          minimumSize: const Size(44, 44),
+                                          visualDensity: VisualDensity.standard,
                                           foregroundColor: aboutAccent(t)),
                                       onPressed: panel.close,
                                       child: const Text('Close')),

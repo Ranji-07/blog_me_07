@@ -363,19 +363,22 @@ class _FloatingIconButtonState extends State<_FloatingIconButton> {
               },
             ),
           },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: t.surface,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: _focused ? t.button : t.border,
-                width: _focused ? 1.6 : 1,
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: t.surface,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _focused ? t.button : t.border,
+                  width: _focused ? 1.6 : 1,
+                ),
               ),
+              child: Icon(widget.icon, color: t.text, size: 20),
             ),
-            child: Icon(widget.icon, color: t.text, size: 20),
           ),
         ),
       ),
@@ -409,7 +412,6 @@ class _ResumeActionButtonState extends State<_ResumeActionButton> {
 
     return Semantics(
       button: true,
-      label: widget.label,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (value) => setState(() => _focused = value),
