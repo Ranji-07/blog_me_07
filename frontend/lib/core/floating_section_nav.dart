@@ -3,11 +3,8 @@ import 'package:flutter/material.dart';
 import 'app_navigation.dart';
 import 'app_theme.dart';
 
-/// The floating About / Work / Contact section navigation that used to sit
-/// over every page below the hero. The site scrolls as one natural flow, so
-/// the jump links were retired: flip [kSectionNavEnabled] back to `true` to
-/// restore them on mobile and desktop in one place (see AppShell).
-const bool kSectionNavEnabled = false;
+/// Shows the section shortcuts and Resume after the hero.
+const bool kSectionNavEnabled = true;
 
 /// Text links for desktop: About / Work / Contact plus Resume.
 class FloatingTopNav extends StatelessWidget {
@@ -65,6 +62,7 @@ class FloatingMobileNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final buttonSize = MediaQuery.sizeOf(context).width <= 340 ? 44.0 : 48.0;
     return Positioned(
       top: 18,
       right: 16,
@@ -72,21 +70,29 @@ class FloatingMobileNav extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _NavIcon(
+              label: 'About',
+              size: buttonSize,
               icon: Icons.person_outline_rounded,
               active: current == PortfolioSection.about,
               color: t.button,
               onTap: () => onSelect(PortfolioSection.about)),
           _NavIcon(
+              label: 'Work',
+              size: buttonSize,
               icon: Icons.work_outline_rounded,
               active: current == PortfolioSection.projects,
               color: t.button,
               onTap: () => onSelect(PortfolioSection.projects)),
           _NavIcon(
+              label: 'Contact',
+              size: buttonSize,
               icon: Icons.mail_outline_rounded,
               active: current == PortfolioSection.contact,
               color: t.button,
               onTap: () => onSelect(PortfolioSection.contact)),
           _NavIcon(
+              label: 'Resume',
+              size: buttonSize,
               customIcon: showResumeDone
                   ? const Icon(Icons.download_done_outlined)
                   : const Icon(Icons.article_outlined),
@@ -144,13 +150,17 @@ class _TopNavTextState extends State<_TopNavText> {
 }
 
 class _NavIcon extends StatelessWidget {
+  final String label;
+  final double size;
   final IconData? icon;
   final Widget? customIcon;
   final bool active;
   final Color color;
   final VoidCallback onTap;
   const _NavIcon(
-      {this.icon,
+      {required this.label,
+      required this.size,
+      this.icon,
       this.customIcon,
       required this.active,
       required this.color,
@@ -162,7 +172,8 @@ class _NavIcon extends StatelessWidget {
     final t = AppTheme.of(context);
     return IconButton(
       onPressed: onTap,
-      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      tooltip: label,
+      constraints: BoxConstraints.tightFor(width: size, height: size),
       color: active ? color : t.text,
       icon: customIcon ?? Icon(icon),
     );
