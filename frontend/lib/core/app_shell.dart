@@ -12,7 +12,6 @@ import 'package:portfolio/screens/landing_page.dart';
 import 'package:portfolio/screens/journey_page.dart';
 import 'package:portfolio/screens/resume_dialog.dart';
 import 'package:portfolio/services/about_motion_preference.dart';
-import 'package:portfolio/services/admin_contact.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -210,7 +209,11 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
           ),
-          if (showNavigation) _BrandMark(label: brandLabel),
+          if (showNavigation)
+            _BrandMark(
+              label: brandLabel,
+              onPressed: () => _scrollTo(PortfolioSection.landing),
+            ),
           // Section jump links are retired (see floating_section_nav.dart):
           // the page scrolls as one flow. The branches stay wired so flipping
           // kSectionNavEnabled restores both bars instantly.
@@ -244,7 +247,8 @@ class _AppShellState extends State<AppShell> {
 
 class _BrandMark extends StatelessWidget {
   final String label;
-  const _BrandMark({required this.label});
+  final VoidCallback onPressed;
+  const _BrandMark({required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -252,21 +256,28 @@ class _BrandMark extends StatelessWidget {
     return Positioned(
       top: Responsive.isMobile(context) ? 22 : 28,
       left: Responsive.isMobile(context) ? 20 : 32,
-      child: Tooltip(
-        message: 'Email the portfolio owner',
-        child: TextButton(
-          onPressed: () async {
-            await openAdminRequestEmail(context, source: 'Portfolio');
-          },
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            foregroundColor: t.text,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: ColoredBox(
+            color: t.background.withValues(alpha: .94),
+            child: Tooltip(
+              message: 'Back to Home',
+              child: TextButton(
+                onPressed: onPressed,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: t.text,
+                ),
+                child: Text(label,
+                    style: t.subheading.copyWith(
+                      fontSize: Responsive.isMobile(context) ? 16 : null,
+                      fontWeight: FontWeight.w700,
+                    )),
+              ),
+            ),
           ),
-          child: Text(label,
-              style: t.subheading.copyWith(
-                fontSize: Responsive.isMobile(context) ? 16 : null,
-                fontWeight: FontWeight.w700,
-              )),
         ),
       ),
     );

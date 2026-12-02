@@ -34,7 +34,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 | Piece | File | Notes |
 |---|---|---|
-| Top-left name "Ranjith V P" | `_BrandMark` in `core/app_shell.dart` | Shown after the hero. No background (UI-02). Click opens email dialog (`services/admin_contact.dart`). |
+| Top-left name "Ranjith V P" | `_BrandMark` in `core/app_shell.dart` | Shown after the hero. Clipped dark backing (94% opacity) with 12px backdrop blur. Click returns to the hero through `_scrollTo`; tooltip says "Back to Home". |
 | Section nav bars (desktop/mobile) | `core/floating_section_nav.dart` | **Turned off**: `kSectionNavEnabled = false`. |
 | Resume dialog | `screens/resume_dialog.dart` (729 lines) | Paper animation, Share/Download. PDF `assets/V_P_Ranjith_resume.pdf`. |
 | Project detail dialog | `widgets/work/projects/project_detail_sheet.dart` | Page behind gets blur via `_projectSheetOpen` in app_shell. |
@@ -84,7 +84,6 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 ## 5. Open issues (short index; full detail in `test_discussion.md`)
 
-2. The `_BrandMark` name has no background and its click opens email (UI-02, UX-02/03).
 3. Showcase `figure img` needs `height: auto` (UI-03).
 4. Section nav is off, so the Resume button can't be reached after the hero (UX-02).
 
@@ -93,5 +92,7 @@ Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_con
 ---
 
 Resolved on 2026-12-02: Core stack tooltip (UI-01 / UX-01) now sizes to its text with a 160px cap. Desktop hover and keyboard screenshots show Python and Scala chips with About and skills content visible. Mobile retains its existing honeycomb.
+
+Resolved on 2026-12-02: Brand backing and Home action (UI-02 / UX-03). Read screenshots at 1440x900 and 390x844 with content behind the name; background text is obscured. Real mouse clicks returned to the hero with Explore Portfolio visible. Section-navigation/Resume access (UX-02) remains open.
 
 Last updated: 2026-12-02 (launch-blocker fixes).

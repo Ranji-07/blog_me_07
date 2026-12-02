@@ -19,7 +19,7 @@ The site has a strong, consistent dark style. The code is clean: the analyzer fi
 **Must fix first (seen by more than one tester):**
 
 - [x] **Core stack tooltip (UI-01, UX-01), fixed 2026-12-02.** Released the overlay constraints and capped the chip at 160px. Read desktop hover (Python) and keyboard (Scala) screenshots: names appear above their icons, About and skills remain visible, and the grid does not move. Checked the existing mobile honeycomb at 390x844. Original finding: a blank full-screen tooltip hid the section.
-2. **The fixed "Ranjith V P" name in the top-left has no background.** Page content scrolls underneath it, so text and buttons overlap. Clicking it opens an email dialog instead of going back to the top. (UI-02, UX-02, UX-03)
+- [x] **Fixed name backing and Home action (UI-02, UX-03), fixed 2026-12-02.** Added the owner's selected blurred dark backing. Read scrolled screenshots at 1440x900 and 390x844: content beneath the name is obscured. Clicking the name returned to the hero and showed Explore Portfolio at both sizes. The separate navigation/Resume issue (UX-02) stays open. Original finding: content showed through the name and clicking opened email.
 3. **Showcase images are cropped to thin slices.** Each screenshot tile is a tall, narrow box, so only the middle strip of each wide screenshot is visible. (UI-03)
 4. **No way to move around the page after the hero.** The section menu is switched off, and the Resume button is not reachable later on the page. (UX-02, CODE-11)
 
