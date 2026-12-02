@@ -26,7 +26,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 | # | Section on screen | Main file | Pieces inside (files) | Content key in portfolio.json |
 |---|---|---|---|---|
 | 1 | **Landing / hero**: photo, name, typing role, Explore / View Projects, Resume | `screens/landing_page.dart` (1141 lines, the biggest) | `_HeroBackground`, `_TypewriterCursor`, `_IdentityBlock`, `_LandingResumeButton`, `_LandingButton`, `_LandingSkeleton`; social icons `common/social/social_links.dart` | `about` (name, roles, portrait_url, hero_background_asset = `assets/hero_portrait.jpg`, resume) |
-| 2 | **About**: intro + Read more, Core stack, skills | `screens/about_page.dart` | Read more panel `widgets/about/about_floating_panel.dart` + `about_panel_controller.dart`; Core stack desktop icon grid `widgets/about/core_stack_icons.dart` (**tooltip bug UI-01**); honeycomb `core_stack_honeycomb.dart`; skills `skills_terminal.dart`, `skills_card_stack.dart` (mobile), `skills_summary_line.dart`; icons `technology_icon.dart` (SVGs in `assets/images/technologies/`) | `about.about_me`, `about.skill_categories` |
+| 2 | **About**: intro + Read more, Core stack, skills | `screens/about_page.dart` | Read more panel `widgets/about/about_floating_panel.dart` + `about_panel_controller.dart`; Core stack desktop icon grid `widgets/about/core_stack_icons.dart` (hover/focus name chips, max 160px, overlay constraints released); honeycomb `core_stack_honeycomb.dart`; skills `skills_terminal.dart`, `skills_card_stack.dart` (mobile), `skills_summary_line.dart`; icons `technology_icon.dart` (SVGs in `assets/images/technologies/`) | `about.about_me`, `about.skill_categories` |
 | 3 | **Journey + Work**: timeline, then Projects / Blog terminals | `screens/journey_page.dart` | Timeline: `widgets/work/work_timeline_section.dart` → `widgets/journey_timeline.dart` + `widgets/journey/` (`journey_layout.dart` math, `timeline_painter.dart` dotted line, `timeline_node.dart` icons/labels/hover, `floating_detail_card.dart` glass card). Work: `widgets/work/work_workspace_section.dart` (terminals, `_ProjectRow` "source ↗"), `widgets/work/projects/` (`projects_deck.dart`, `project_detail_sheet.dart`, `project_artwork.dart`, `project_deck_style.dart`) | `journey.events`, `projects.projects`, `blog.entries` |
 | 4 | **Contact**: copy, Open to Work, social, resume | `screens/contact_page.dart` | `common/layout/contact_layout.dart` (shared geometry), `_ContactKeyboard`, `_StatusResume` | `contact` |
 
@@ -84,7 +84,6 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 ## 5. Open issues (short index; full detail in `test_discussion.md`)
 
-1. Core stack tooltip shows a full-screen blank box: `core_stack_icons.dart` `_tooltip` (UI-01 / UX-01).
 2. The `_BrandMark` name has no background and its click opens email (UI-02, UX-02/03).
 3. Showcase `figure img` needs `height: auto` (UI-03).
 4. Section nav is off, so the Resume button can't be reached after the hero (UX-02).
@@ -93,4 +92,6 @@ Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_con
 
 ---
 
-Last updated: 2026-12-01 (housekeeping round after the three-tester review).
+Resolved on 2026-12-02: Core stack tooltip (UI-01 / UX-01) now sizes to its text with a 160px cap. Desktop hover and keyboard screenshots show Python and Scala chips with About and skills content visible. Mobile retains its existing honeycomb.
+
+Last updated: 2026-12-02 (launch-blocker fixes).

@@ -119,24 +119,31 @@ class _CoreStackIconState extends State<_CoreStackIcon> {
 
   Widget _tooltip(BuildContext context) {
     final t = AppTheme.of(context);
-    return CompositedTransformFollower(
-      link: _link,
-      targetAnchor: Alignment.topCenter,
-      followerAnchor: Alignment.bottomCenter,
-      offset: const Offset(0, -6),
-      child: IgnorePointer(
-        child: ExcludeSemantics(
-          // The accessible name already lives on the icon itself.
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: t.isDark ? AppColors.overlayDark : t.card,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: t.border),
-            ),
-            child: Text(
-              widget.technology.canonicalName,
-              style: aboutMono(t, size: 11, color: t.text),
+    return UnconstrainedBox(
+      child: CompositedTransformFollower(
+        link: _link,
+        showWhenUnlinked: false,
+        targetAnchor: Alignment.topCenter,
+        followerAnchor: Alignment.bottomCenter,
+        offset: const Offset(0, -6),
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            // The accessible name already lives on the icon itself.
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: t.isDark ? AppColors.overlayDark : t.card,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: t.border),
+              ),
+              child: Text(
+                widget.technology.canonicalName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: aboutMono(t, size: 11, color: t.text),
+              ),
             ),
           ),
         ),

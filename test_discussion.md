@@ -18,7 +18,7 @@ The site has a strong, consistent dark style. The code is clean: the analyzer fi
 
 **Must fix first (seen by more than one tester):**
 
-1. **Core stack tooltip is broken.** Hovering or tabbing to any Core stack icon on the About page draws a large blank black box over the About section. The technology name never appears. Both the UI and UX testers found this on their own. (UI-01, UX-01)
+- [x] **Core stack tooltip (UI-01, UX-01), fixed 2026-12-02.** Released the overlay constraints and capped the chip at 160px. Read desktop hover (Python) and keyboard (Scala) screenshots: names appear above their icons, About and skills remain visible, and the grid does not move. Checked the existing mobile honeycomb at 390x844. Original finding: a blank full-screen tooltip hid the section.
 2. **The fixed "Ranjith V P" name in the top-left has no background.** Page content scrolls underneath it, so text and buttons overlap. Clicking it opens an email dialog instead of going back to the top. (UI-02, UX-02, UX-03)
 3. **Showcase images are cropped to thin slices.** Each screenshot tile is a tall, narrow box, so only the middle strip of each wide screenshot is visible. (UI-03)
 4. **No way to move around the page after the hero.** The section menu is switched off, and the Resume button is not reachable later on the page. (UX-02, CODE-11)
