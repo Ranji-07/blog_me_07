@@ -98,4 +98,6 @@ Resolved on 2026-12-02: Showcase screenshot crop (UI-03). Removed the forced cro
 
 Resolved on 2026-12-02: Project rows labelled "details" (UX-04) and Resume Share copies the public PDF URL (UX-10).
 
-Last updated: 2026-12-02 (top navigation reverted and UX-02 reopened).
+Resolved on 2026-12-02: Core stack and journey timeline each use one Tab stop with arrow-key navigation. Hero, social, and Resume controls expose a single accessible name per control. Project details use a regular dialog on desktop and a sheet on mobile. Resume, project rows, and the close controls in scope have 44px minimum targets. The showcase lightbox traps focus, makes the background inert, and restores the opening thumbnail on close.
+
+Last updated: 2026-12-02 (keyboard navigation and accessibility).

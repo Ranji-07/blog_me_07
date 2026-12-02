@@ -24,6 +24,12 @@ The site has a strong, consistent dark style. The code is clean: the analyzer fi
 - [ ] **Section navigation and Resume access (UX-02).** The top bar was reverted. Plan an alternative for desktop and mobile.
 - [x] **Project row label (UX-04).** Rows say "details" and open their existing project detail dialog.
 - [x] **Resume Share (UX-10).** Share copies the absolute public GitHub Pages PDF URL and displays "Resume link copied".
+- [x] **Accessible names and project dialog role (UX-05).** Resume and social names appear once per control. Project details use a dialog rather than an alert, and the timeline background tap area no longer appears as an unnamed action.
+- [x] **Keyboard traversal (UX-06).** Core stack and journey timeline each use a single Tab stop with arrow-key navigation. A Tab-only pass from the top reached Contact's Email button in 24 presses at 1440×900 and 16 at 390×844. Screenshots show the focused Contact button at both sizes and an orange focus outline when an arrow key selects a Core stack icon.
+- [x] **Showcase lightbox focus (UX-07, CODE-09).** Tab and Shift+Tab cycle through viewer controls, and the accessibility tree excludes the inert page behind the viewer. After advancing an image, Escape returns focus to the opening thumbnail.
+- [x] **Target sizes in scope (UX-08).** Resume, project rows, and close controls use a minimum 44px target. The report's other small actions remain outside this pass.
+
+Verification artifacts are saved locally in `frontend/.dart_tool/accessibility-review/`. Chrome accessibility tree dumps and browser-dispatched keyboard input were used. A dedicated screen reader and a physical touch device were outside this verification.
 
 Historical browser verification of the reverted top bar at 1440×900, 390×844, and 320×844: Work reached "The Journey So Far", Contact reached "Let's Build Something", About reached "A Little About Me", and Resume opened the preview. The brand and navigation did not overlap.
 
