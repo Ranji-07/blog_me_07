@@ -12,34 +12,47 @@ The testers worked from the commit `1aee4f9` on the `ranjith` branch. They used 
 
 ---
 
-## 1. The short version
+## 1. Fix list and status
 
 The site has a strong, consistent dark style. The code is clean: the analyzer finds no issues and the build works. But a visitor will hit a few clearly broken things within the first minute. These need fixing before the site is shared with recruiters.
 
-**Must fix first (seen by more than one tester):**
+**Launch fixes and current status:**
 
 - [x] **Core stack tooltip (UI-01, UX-01), fixed 2026-12-02.** Released the overlay constraints and capped the chip at 160px. Read desktop hover (Python) and keyboard (Scala) screenshots: names appear above their icons, About and skills remain visible, and the grid does not move. Checked the existing mobile honeycomb at 390x844. Original finding: a blank full-screen tooltip hid the section.
 - [x] **Fixed name backing and Home action (UI-02, UX-03), fixed 2026-12-02.** Added the owner's selected blurred dark backing. Read scrolled screenshots at 1440x900 and 390x844: content beneath the name is obscured. Clicking the name returned to the hero and showed Explore Portfolio at both sizes. Original finding: content showed through the name and clicking opened email.
 - [x] **Showcase image crop (UI-03), fixed 2026-12-02.** Added `height: auto`, removed the forced aspect ratio, and used `object-fit: contain`. All 16 original images loaded and matched their natural aspect ratio at 1440x900 and 390x844. Read screenshots show the full first tiles and captions rather than vertical slices. Original finding: wide screenshots were cropped into narrow strips.
-- [ ] **Section navigation and Resume access (UX-02).** The top bar was reverted. Plan an alternative for desktop and mobile.
 - [x] **Project row label (UX-04).** Rows say "details" and open their existing project detail dialog.
 - [x] **Resume Share (UX-10).** Share copies the absolute public GitHub Pages PDF URL and displays "Resume link copied".
 - [x] **Accessible names and project dialog role (UX-05).** Resume and social names appear once per control. Project details use a dialog rather than an alert, and the timeline background tap area no longer appears as an unnamed action.
 - [x] **Keyboard traversal (UX-06).** Core stack and journey timeline each use a single Tab stop with arrow-key navigation. A Tab-only pass from the top reached Contact's Email button in 24 presses at 1440×900 and 16 at 390×844. Screenshots show the focused Contact button at both sizes and an orange focus outline when an arrow key selects a Core stack icon.
 - [x] **Showcase lightbox focus (UX-07, CODE-09).** Tab and Shift+Tab cycle through viewer controls, and the accessibility tree excludes the inert page behind the viewer. After advancing an image, Escape returns focus to the opening thumbnail.
 - [x] **Target sizes in scope (UX-08).** Resume, project rows, and close controls use a minimum 44px target. The report's other small actions remain outside this pass.
+- [ ] ~~**Section navigation and Resume access (UX-02).**~~ **Won't do (owner decision).** The top bar stays off; Resume is reachable from the hero and Contact.
+- [ ] ~~**About "Read more" close button (UX-09).**~~ **Won't do (owner decision).**
+- [x] **Hero button contrast (UI-06), fixed 2026-12-02.** Outlined buttons use full-strength text on a 64% black fill with a stronger border. Screenshots at 1440x900, 820x1180 and 390x844 show both labels clearly over the photo.
+- [x] **Journey card, labels and scroll hint (UI-04, UI-05, UX-12), fixed 2026-12-02.** The card is 86% opaque with blur; long entries show a scrollbar and a bottom fade. The scrollbar sits below the labels, and strip edges fade when more timeline exists. The current role label sits below its node so "Software Development Engineer" and "PRESENT" are fully visible. The owner chose to keep nodes sliding when a card opens.
+- [x] **Mobile About, GitHub and project dialog (UI-07, UI-08, UI-09), fixed 2026-12-02.** Mobile About uses compact natural-height spacing. GitHub remains light when selected. The desktop project dialog has a 72% black backdrop, raised surface and a 44px top-right close control.
+- [x] **Journey content and empty blog (UX-13, UX-14), fixed 2026-12-02.** "CGPA 7" and "SDE" are now the degree and full role title. Planned blog entries are filtered out, and the blog panel is hidden until a published entry has a URL.
+- [x] **Asset weight (CODE-02, CODE-03, UX-16), fixed 2026-12-02.** The 21 unused PNGs moved to `design/unused/`. Four project cards use display-size WebP artwork (about 5–23 KB each). The local release is 36.08 MB total with 5.55 MB assets, down from about 58 MB in the original review.
+- [x] **Code hygiene and reduced motion (CODE-05 to CODE-08, CODE-10 to CODE-16, CODE-19, UX-15), fixed 2026-12-02.** Models tolerate wrong JSON types; journey Escape/pulse/repaint behavior was tightened; admin code has a separate entry point; large landing/social/resume files were split; link schemes are restricted; browser helpers use `package:web`; reduced-motion helpers cover the browser preference. Twelve frontend tests pass.
+- [x] **Backend exposure and SVG handling (CODE-17), fixed 2026-12-02.** Production docs are disabled, metrics require admin auth, SVG uploads are rejected, served SVGs receive a restrictive CSP, and the backend README uses a placeholder email. Twenty-four backend tests pass.
+- [x] **Blender resume clips, fixed 2026-12-02.** The four `paper_motion` clips are bundled in `assets/paper/` and play behind the real resume content. Share copies the public link and brings the preview back; Download saves the PDF; Close and Escape use the close clip; reduced motion skips the clips.
 
-Verification artifacts are saved locally in `frontend/.dart_tool/accessibility-review/`. Chrome accessibility tree dumps and browser-dispatched keyboard input were used. A dedicated screen reader and a physical touch device were outside this verification.
+Verification artifacts are saved locally in `.tmp/qa/reviews/accessibility-review/`. Chrome accessibility tree dumps and browser-dispatched keyboard input were used. A dedicated screen reader and a physical touch device were outside this verification.
 
 Historical browser verification of the reverted top bar at 1440×900, 390×844, and 320×844: Work reached "The Journey So Far", Contact reached "Let's Build Something", About reached "A Little About Me", and Resume opened the preview. The brand and navigation did not overlap.
 
 Verification for the retained fixes: Share copied the same public URL at all three sizes, and opening the copied URL in a new tab returned HTTP 200 with `application/pdf`. Desktop project rows labelled "details" opened their project dialogs. The analyzer reported zero issues, all three tests passed, and the release build succeeded. A second build verified the pointer activation fix found during the first browser pass.
 
-Launch-fix verification (2026-12-02): `flutter analyze` found 0 issues; all 3 Flutter tests passed; one release web build succeeded with existing Wasm and Cupertino font warnings. Local screenshots are in `frontend/.dart_tool/launch-fixes-review/` (desktop tooltip hover/keyboard, desktop/mobile About, scrolled name, return to hero, and showcase). The text Python and Scala was visually confirmed in small chips; the About text and skills stayed visible. Both-size real mouse clicks on the name returned to visible hero actions. At 390px the site uses the existing honeycomb, so the desktop tooltip grid is not applicable. Real-device touch, real screen readers, and every individual icon hover were not verified. Findings below remain the original historical review; unrelated sections were not re-tested.
+Launch-fix verification (2026-12-02): `flutter analyze` found 0 issues; all 3 Flutter tests passed; one release web build succeeded with existing Wasm and Cupertino font warnings. Local screenshots are in `.tmp/qa/reviews/launch-fixes-review/` (desktop tooltip hover/keyboard, desktop/mobile About, scrolled name, return to hero, and showcase). The text Python and Scala was visually confirmed in small chips; the About text and skills stayed visible. Both-size real mouse clicks on the name returned to visible hero actions. At 390px the site uses the existing honeycomb, so the desktop tooltip grid is not applicable. Real-device touch, real screen readers, and every individual icon hover were not verified. Findings below remain the original historical review; unrelated sections were not re-tested.
+
+Pending-work verification (2026-12-02): `flutter analyze` found 0 issues, all 12 frontend tests and 24 backend tests passed, and the release build succeeded. Screenshots and the build log are in `.tmp/qa/reviews/pending-work-review/`. Browser checks at 1440×900, 820×1180 and 390×844 covered all four project-card images, the full journey labels, hidden blog, compact mobile About, light selected GitHub icon, and project-dialog presentation. Resume open/share/download/close clips were seen; Share returned to the preview, Escape and outside tap closed it, and Download produced `V_P_Ranjith_resume (1).pdf` (311,697 bytes). Reduced motion was code-reviewed only; physical devices and a real screen reader were not used.
 
 ---
 
 ## 2. What each tester found, in plain words
+
+> This is the original review at commit `1aee4f9`. It is kept as written; see section 1 for what has been fixed since.
 
 ### UI tester: "Does it look right?"
 
@@ -119,18 +132,18 @@ The UX tester used the site as two visitors would: a recruiter with 60 seconds, 
 
 ## 4. Suggested fix order
 
-| Priority | Fix | Found by | Rough effort |
-|---|---|---|---|
-| 1 | Give the Core stack tooltip a size limit so it shows a small name chip | UI-01, UX-01 | Small |
-| 2 | Add a background to the fixed name, and make it scroll to the top | UI-02, UX-02, UX-03 | Small |
-| 3 | Add `height: auto` to showcase images so the full screenshot shows | UI-03 | Very small |
-| 4 | Turn the section menu back on, or add a visible Resume button that stays reachable | UX-02 | Medium |
-| 5 | Rename "source ↗" or make it open the source; fix Resume Share to copy a real link | UX-04, UX-10 | Small |
-| 6 | Make the Journey card less see-through; fix cut-off labels and the scroll hint on mobile | UI-04, UI-05, UX-12 | Small |
-| 7 | Compress the large PNGs; drop or move the 21 unused assets out of the bundle | CODE-02, CODE-03, UX-16 | Small |
-| 8 | Clean up screen reader names, Tab order, and showcase viewer focus; enlarge small buttons | UX-05 to UX-08, CODE-09 | Medium |
-| 9 | Add basic frontend tests, and run the analyzer and tests in the deploy workflow | CODE-01, CODE-04 | Medium |
-| 10 | Smaller polish items listed in each report | various | Small each |
+| Priority | Fix | Found by | Rough effort | Status |
+|---|---|---|---|---|
+| 1 | Give the Core stack tooltip a size limit so it shows a small name chip | UI-01, UX-01 | Small | Done |
+| 2 | Add a background to the fixed name, and make it scroll to the top | UI-02, UX-02, UX-03 | Small | Done |
+| 3 | Add `height: auto` to showcase images so the full screenshot shows | UI-03 | Very small | Done |
+| 4 | Turn the section menu back on, or add a visible Resume button that stays reachable | UX-02 | Medium | Won't do (owner decision) |
+| 5 | Rename "source ↗" or make it open the source; fix Resume Share to copy a real link | UX-04, UX-10 | Small | Done |
+| 6 | Make the Journey card less see-through; fix cut-off labels and the scroll hint on mobile | UI-04, UI-05, UX-12 | Small | Done 2026-12-02 (node sliding kept by owner) |
+| 7 | Compress the large PNGs; drop or move the 21 unused assets out of the bundle | CODE-02, CODE-03, UX-16 | Small | Done 2026-12-02 |
+| 8 | Clean up screen reader names, Tab order, and showcase viewer focus; enlarge small buttons | UX-05 to UX-08, CODE-09 | Medium | Done |
+| 9 | Add basic frontend tests, and run the analyzer and tests in the deploy workflow | CODE-01, CODE-04 | Medium | Done |
+| 10 | Smaller polish items listed in each report | various | Small each | Partial: UI-07/08/09 done; remaining items open |
 
 The UI tester estimates that fixes 1–3 alone would lift the visual score from about 6.5 to about 8 out of 10.
 
@@ -141,10 +154,10 @@ The UI tester estimates that fixes 1–3 alone would lift the visual score from 
 None of the testers could check these, so they still need a real-device check:
 
 - Real phones and tablets with touch, and the Android Back button.
-- The "reduce motion" accessibility setting. The browser tool's emulation of it is unreliable, so it was skipped.
+- The "reduce motion" accessibility setting. The browser tool's emulation of it is unreliable, so it was skipped. The new resume clips and journey animations were code-reviewed for reduced motion but not checked with the OS setting.
 - A real screen reader such as NVDA or VoiceOver. Names were read from the accessibility tree instead.
 - Slow mobile networks.
-- Loading and error screens, and Resume download.
+- Loading and error screens. Resume download was checked in the 2026-12-02 browser round.
 - A light theme. The site is locked to dark mode.
 
 A few findings are marked "needs confirmation" in the reports. One example is a single case where tapping outside a Journey card on mobile also opened the project underneath (UX-18). It did not happen again on two retries.

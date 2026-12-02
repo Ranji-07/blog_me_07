@@ -1,7 +1,9 @@
+import importlib
 import os
 import tempfile
 import unittest
 import warnings
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -17,7 +19,9 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from fastapi.testclient import TestClient
 
-from app.database import Base, SessionLocal, engine
+import app.config as app_config
+import app.main as app_main
+from app.database import BASE_DIR, Base, SessionLocal, engine
 from app.init_db import init_database
 from app.main import app
 from app.models import AdminUser, Asset, ContactSubmission, VisitLog
@@ -324,6 +328,53 @@ class PortfolioApiTests(unittest.TestCase):
         bad = self.client.post("/api/admin/assets", headers=headers, data={"asset_type": "project_image"}, files={"file": ("file.exe", b"x", "application/octet-stream")})
         self.assertEqual(bad.status_code, 415)
         self.assertEqual(self.client.delete(f"/api/admin/assets/{asset['id']}", headers=headers).status_code, 200)
+
+    def test_api_docs_are_available_in_development(self):
+        for path in ("/docs", "/redoc", "/openapi.json"):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+
+    def test_api_docs_are_disabled_in_production(self):
+        production = replace(app_config.settings, environment="production")
+        try:
+            with patch.object(app_config, "settings", production):
+                production_app = importlib.reload(app_main).app
+            client = TestClient(production_app)
+            for path in ("/docs", "/redoc", "/openapi.json"):
+                self.assertEqual(client.get(path).status_code, 404, path)
+            self.assertEqual(client.get("/health").status_code, 200)
+        finally:
+            importlib.reload(app_main)
+
+    def test_metrics_require_admin_token(self):
+        self.assertEqual(self.client.get("/metrics").status_code, 401)
+        invalid = self.client.get("/metrics", headers={"Authorization": "Bearer invalid.token.value"})
+        self.assertEqual(invalid.status_code, 401)
+        allowed = self.client.get("/metrics", headers=self._admin_headers())
+        self.assertEqual(allowed.status_code, 200)
+        self.assertIn("http_requests_total", allowed.text)
+
+    def test_svg_upload_is_rejected(self):
+        response = self.client.post(
+            "/api/admin/assets",
+            headers=self._admin_headers(),
+            data={"asset_type": "skill_icon", "is_public": "true"},
+            files={"file": ("icon.svg", b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>", "image/svg+xml")},
+        )
+        self.assertEqual(response.status_code, 415)
+
+    def test_existing_svg_is_served_with_script_blocking_headers(self):
+        upload_dir = BASE_DIR / "uploaded_images"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        path = upload_dir / "legacy_test_icon.svg"
+        path.write_bytes(b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>")
+        try:
+            response = self.client.get("/images/legacy_test_icon.svg")
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.headers["content-type"].startswith("image/svg+xml"))
+            self.assertIn("script-src 'none'", response.headers["content-security-policy"])
+            self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+        finally:
+            path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

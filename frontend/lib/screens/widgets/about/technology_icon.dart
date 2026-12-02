@@ -92,8 +92,13 @@ class TechnologyIcon extends StatelessWidget {
                     colorMapper: removeServiceBackground
                         ? const _ServiceMarkColors()
                         : null,
-                    colorFilter:
-                        matrix == null ? null : ColorFilter.matrix(matrix))));
+                    colorFilter: selected &&
+                            const {'GitHub', 'GitHub Webhooks'}
+                                .contains(technology.canonicalName)
+                        ? ColorFilter.mode(t.text, BlendMode.srcIn)
+                        : matrix == null
+                            ? null
+                            : ColorFilter.matrix(matrix))));
   }
 }
 

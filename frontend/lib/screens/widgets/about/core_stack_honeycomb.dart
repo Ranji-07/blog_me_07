@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/models/technology.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 import 'technology_icon.dart';
 
 class CoreStackHoneycomb extends StatefulWidget {
@@ -63,7 +64,7 @@ class _CoreStackHoneycombState extends State<CoreStackHoneycomb> {
         selected = i;
       }
     }
-    final duration = _dragging || MediaQuery.disableAnimationsOf(context)
+    final duration = _dragging || prefersReducedMotion(context)
         ? Duration.zero
         : const Duration(milliseconds: 250);
     return Focus(

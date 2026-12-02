@@ -114,10 +114,10 @@ class _TimelineNodeState extends State<TimelineNode> {
               .copyWith(fontSize: 11, color: active ? accent : t.textMuted)),
       const SizedBox(height: 3),
       Text(widget.entry.label,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: t.label.copyWith(color: t.text)),
+          style: t.label.copyWith(fontSize: 11, color: t.text)),
       if (widget.entry.isCurrent)
         Text('PRESENT', style: t.label.copyWith(fontSize: 10, color: accent)),
     ]);
@@ -161,7 +161,7 @@ class _TimelineNodeState extends State<TimelineNode> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: widget.labelAbove ? 150 - widget.lineY + 27 : null,
+                    bottom: widget.labelAbove ? 190 - widget.lineY + 27 : null,
                     top: widget.labelAbove ? null : widget.lineY + 27,
                     child: label,
                   ),

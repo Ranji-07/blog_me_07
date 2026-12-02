@@ -1,16 +1,14 @@
-import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:portfolio/core/app_navigation.dart';
 import 'package:portfolio/core/app_theme.dart';
-import 'package:portfolio/core/floating_section_nav.dart';
 import 'package:portfolio/core/responsive.dart';
+import 'package:portfolio/models/json_read.dart';
 import 'package:portfolio/screens/about_page.dart';
 import 'package:portfolio/screens/contact_page.dart';
 import 'package:portfolio/screens/landing_page.dart';
 import 'package:portfolio/screens/journey_page.dart';
-import 'package:portfolio/screens/resume_dialog.dart';
 import 'package:portfolio/services/about_motion_preference.dart';
 
 class AppShell extends StatefulWidget {
@@ -36,8 +34,6 @@ class _AppShellState extends State<AppShell> {
 
   PortfolioSection _current = PortfolioSection.landing;
   Map<String, dynamic>? _portfolioContent;
-  Timer? _resumeSuccessTimer;
-  bool _showResumeDone = false;
   bool _aboutPanelOpen = false;
   bool _projectSheetOpen = false;
 
@@ -53,7 +49,6 @@ class _AppShellState extends State<AppShell> {
       ..removeListener(_updateActiveSection)
       ..dispose();
     _landingScrollProgress.dispose();
-    _resumeSuccessTimer?.cancel();
     super.dispose();
   }
 
@@ -96,9 +91,9 @@ class _AppShellState extends State<AppShell> {
       PortfolioSection.contact => 32.0,
       PortfolioSection.landing => 0.0,
     };
-    // Land each section heading about 22px below the floating navigation:
-    // its safe-area top inset plus the 18px bar offset and 48px tall
-    // buttons, minus the heading's own offset inside the section.
+    // Land each section heading about 22px below the top band the brand
+    // mark occupies: the safe-area inset plus an 18px offset and a 48px
+    // tall bar, minus the heading's own offset inside the section.
     final clear =
         MediaQuery.paddingOf(context).top + 18 + 48 + 22 - headingOffset;
     final sectionTop =
@@ -116,27 +111,13 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Future<void> _openResume() => ResumePreviewDialog.show(
-        context,
-        onActionComplete: _showResumeSavedState,
-      );
-
-  void _showResumeSavedState() {
-    _resumeSuccessTimer?.cancel();
-    setState(() => _showResumeDone = true);
-    _resumeSuccessTimer = Timer(const Duration(seconds: 5), () {
-      if (mounted) setState(() => _showResumeDone = false);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    final isMobile = Responsive.isMobile(context);
     final showNavigation = _current != PortfolioSection.landing;
     final aboutContent = _portfolioContent?['about'];
     final loadedName = aboutContent is Map<String, dynamic>
-        ? (aboutContent['name'] as String?)?.trim()
+        ? readOptionalString(aboutContent['name'])?.trim()
         : null;
     final brandLabel =
         loadedName == null || loadedName.isEmpty ? _brandLabel : loadedName;
@@ -213,22 +194,6 @@ class _AppShellState extends State<AppShell> {
             _BrandMark(
               label: brandLabel,
               onPressed: () => _scrollTo(PortfolioSection.landing),
-            ),
-          // Section jump links are retired (see floating_section_nav.dart):
-          // the page scrolls as one flow. The branches stay wired so flipping
-          // kSectionNavEnabled restores both bars instantly.
-          if (kSectionNavEnabled && showNavigation && !isMobile)
-            FloatingTopNav(
-              current: _current,
-              onSelect: _scrollTo,
-              onResumeTap: _openResume,
-            ),
-          if (kSectionNavEnabled && showNavigation && isMobile)
-            FloatingMobileNav(
-              current: _current,
-              onSelect: _scrollTo,
-              onResumeTap: _openResume,
-              showResumeDone: _showResumeDone,
             ),
           // Keep the blur inside the page route so the modal stays sharp.
           if (_projectSheetOpen)

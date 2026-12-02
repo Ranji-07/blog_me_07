@@ -1,3 +1,5 @@
+import 'json_read.dart';
+
 /// One labelled highlight inside a sectioned project description
 /// (for example the AI surveillance system's six-step story).
 class ProjectSection {
@@ -76,43 +78,35 @@ class Project {
   });
 
   factory Project.fromJson(Map<String, dynamic> json) {
-    List<String> strings(dynamic value) =>
-        (value is List ? value : const []).whereType<String>().toList();
-    final technologies = strings(json['stack'] ?? json['technologies']);
+    final technologies = readStrings(json['stack'] ?? json['technologies']);
     final summary =
-        json['summary'] as String? ?? json['description'] as String? ?? '';
-    final screenshots = strings(json['images']);
-    final screenshot = json['screenshot'] as String? ??
+        readOptionalString(json['summary']) ?? readString(json['description']);
+    final screenshots = readStrings(json['images']);
+    final screenshot = readOptionalString(json['screenshot']) ??
         (screenshots.isEmpty ? null : screenshots.first);
 
-    List<Map<String, dynamic>> objectList(dynamic value) =>
-        (value is List ? value : const [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-
-    final sections = objectList(json['sections'])
+    final sections = readMaps(json['sections'])
         .map((item) => ProjectSection(
-              label: item['label'] as String? ?? '',
-              text: item['text'] as String? ?? '',
+              label: readString(item['label']),
+              text: readString(item['text']),
             ))
         .where((section) => section.label.isNotEmpty)
         .toList();
 
-    final subProjects = objectList(json['sub_projects'])
+    final subProjects = readMaps(json['sub_projects'])
         .map((item) => ProjectSubProject(
-              name: item['name'] as String? ?? '',
-              description: item['description'] as String? ?? '',
-              github: item['github'] as String? ?? '',
-              images: strings(item['images']),
+              name: readString(item['name']),
+              description: readString(item['description']),
+              github: readString(item['github']),
+              images: readStrings(item['images']),
             ))
         .where((subProject) => subProject.name.isNotEmpty)
         .toList();
 
-    final links = objectList(json['links'])
+    final links = readMaps(json['links'])
         .map((item) => ProjectLink(
-              label: item['label'] as String? ?? '',
-              url: item['url'] as String? ?? '',
+              label: readString(item['label']),
+              url: readString(item['url']),
             ))
         .where((link) =>
             link.label.isNotEmpty &&
@@ -120,28 +114,30 @@ class Project {
         .toList();
 
     return Project(
-      id: json['id'] as int? ?? 0,
-      title: json['title'] as String? ?? '',
-      category: json['category'] as String? ?? '',
-      shortDescription: json['short_description'] as String? ?? '',
-      description: json['description'] as String? ?? summary,
+      id: readInt(json['id']) ?? 0,
+      title: readString(json['title']),
+      category: readString(json['category']),
+      shortDescription: readString(json['short_description']),
+      description: readOptionalString(json['description']) ?? summary,
       technologies: technologies,
-      githubUrl: json['github'] as String? ?? '',
-      demoUrl: json['live_demo'] as String? ?? '',
-      stackLine: json['stackLine'] as String? ??
-          json['stack_line'] as String? ??
+      githubUrl: readString(json['github']),
+      demoUrl: readString(json['live_demo']),
+      stackLine: readOptionalString(json['stackLine']) ??
+          readOptionalString(json['stack_line']) ??
           technologies.take(2).join(' · '),
       summary: summary,
-      bullets: strings(json['bullets'] ?? json['features']).take(3).toList(),
+      bullets:
+          readStrings(json['bullets'] ?? json['features']).take(3).toList(),
       stack: technologies,
       screenshot: screenshot == null || screenshot.trim().isEmpty
           ? null
           : screenshot.trim(),
-      iconKey:
-          json['iconKey'] as String? ?? json['icon_key'] as String? ?? 'nodes',
-      period: json['period'] as String? ?? '',
-      association: json['timeline_parent'] as String? ?? '',
-      paragraphs: strings(json['paragraphs']),
+      iconKey: readOptionalString(json['iconKey']) ??
+          readOptionalString(json['icon_key']) ??
+          'nodes',
+      period: readString(json['period']),
+      association: readString(json['timeline_parent']),
+      paragraphs: readStrings(json['paragraphs']),
       sections: sections,
       subProjects: subProjects,
       links: links,

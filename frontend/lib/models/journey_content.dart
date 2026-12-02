@@ -1,3 +1,5 @@
+import 'json_read.dart';
+
 class JourneyContent {
   final String title;
   final String subtitle;
@@ -7,14 +9,13 @@ class JourneyContent {
       {required this.title, required this.subtitle, required this.events});
 
   factory JourneyContent.fromJson(Map<String, dynamic> journey) {
-    final events = (journey['events'] as List<dynamic>? ?? const [])
-        .whereType<Map<String, dynamic>>()
+    final events = readMaps(journey['events'])
         .map(JourneyEvent.fromJson)
         .toList()
       ..sort((a, b) => a.sortKey.compareTo(b.sortKey));
     return JourneyContent(
-      title: journey['title'] as String? ?? 'The Journey So Far',
-      subtitle: journey['subtitle'] as String? ?? '',
+      title: readString(journey['title'], 'The Journey So Far'),
+      subtitle: readString(journey['subtitle']),
       events: events,
     );
   }
@@ -49,21 +50,23 @@ class JourneyEvent {
     this.isCurrent = false,
   });
 
-  factory JourneyEvent.fromJson(Map<String, dynamic> json) => JourneyEvent(
-        kind: json['type'] as String? ?? 'Work',
-        year: _yearFrom(json['date']),
-        title: json['title'] as String? ?? '',
-        label: json['timeline_label'] as String? ??
-            (json['title'] as String? ?? ''),
-        organization: json['organization'] as String? ?? '',
-        date: json['date'] as String? ?? '',
-        sortDate: json['timeline_date'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-        technologies: _strings(json['technologies']),
-        highlights: _strings(json['highlights']),
-        link: json['link'] as String? ?? '',
-        isCurrent: json['current'] as bool? ?? false,
-      );
+  factory JourneyEvent.fromJson(Map<String, dynamic> json) {
+    final title = readString(json['title']);
+    return JourneyEvent(
+      kind: readString(json['type'], 'Work'),
+      year: _yearFrom(json['date']),
+      title: title,
+      label: readString(json['timeline_label'], title),
+      organization: readString(json['organization']),
+      date: readString(json['date']),
+      sortDate: readString(json['timeline_date']),
+      description: readString(json['description']),
+      technologies: readStrings(json['technologies']),
+      highlights: readStrings(json['highlights']),
+      link: readString(json['link']),
+      isCurrent: readBool(json['current']),
+    );
+  }
 
   String get shortDate =>
       RegExp(r'^[A-Za-z]{3}\s+\d{4}|^\d{4}').firstMatch(date)?.group(0) ?? date;
@@ -76,8 +79,6 @@ class JourneyEvent {
     return (int.tryParse(_yearFrom(date)) ?? 0) * 10000;
   }
 
-  static List<String> _strings(Object? value) =>
-      (value as List<dynamic>? ?? const []).whereType<String>().toList();
   static String _yearFrom(Object? value) =>
-      RegExp(r'\d{4}').firstMatch(value?.toString() ?? '')?.group(0) ?? '';
+      RegExp(r'\d{4}').firstMatch(readString(value))?.group(0) ?? '';
 }

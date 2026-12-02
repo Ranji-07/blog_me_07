@@ -11,13 +11,15 @@ import 'package:portfolio/screens/widgets/journey/floating_detail_card.dart';
 import 'package:portfolio/screens/widgets/journey/journey_layout.dart';
 import 'package:portfolio/screens/widgets/journey/timeline_node.dart';
 import 'package:portfolio/screens/widgets/journey/timeline_painter.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 
 /// Opens the journey sideways. The floating detail lives in the overlay so
 /// opening even a long entry never changes the layout of the Work section.
 ///
 /// Desktop opens on hover (with a short exit delay while the pointer crosses
 /// between node and panel) and pins on click; touch opens on tap, closes on
-/// an outside tap or the device back key, and Escape always works.
+/// an outside tap or the device back key, and Escape closes the card while
+/// the page is the top route.
 class JourneyTimeline extends StatefulWidget {
   final List<JourneyEvent> entries;
   const JourneyTimeline({super.key, required this.entries});
@@ -27,7 +29,7 @@ class JourneyTimeline extends StatefulWidget {
 }
 
 class _JourneyTimelineState extends State<JourneyTimeline>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, ReducedMotionState {
   final _scroll = ScrollController();
   final _portal = OverlayPortalController();
   final _frame = GlobalKey();
@@ -44,6 +46,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
   bool _closing = false;
   DateTime? _hoverMutedUntil;
   late final AnimationController _pulse;
+  ModalRoute<Object?>? _route;
   Timer? _hoverClose;
   Timer? _exitFade;
 
@@ -56,26 +59,40 @@ class _JourneyTimelineState extends State<JourneyTimeline>
     HardwareKeyboard.instance.addHandler(_handleKey);
   }
 
+  // The only Escape path for the card. A global handler is used because a
+  // hover-opened card may not hold focus, and the focus-based route Escape
+  // never reaches the page route (its DismissIntent action is disabled).
+  // While a dialog sits above the page it owns Escape, so the card stays.
   bool _handleKey(KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape &&
-        _selected != null) {
-      _close();
-      return true;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        _selected == null ||
+        !(_route?.isCurrent ?? true)) {
+      return false;
     }
-    return false;
+    _close();
+    return true;
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The current role pulses softly; reduced motion keeps the glow static.
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) {
+  // The current role pulses softly. Nothing animates when no entry is
+  // current, and reduced motion keeps the glow static.
+  void _syncPulse() {
+    final run = !reduceMotion && widget.entries.any((e) => e.isCurrent);
+    if (!run) {
       if (_pulse.isAnimating) _pulse.stop();
     } else if (!_pulse.isAnimating) {
       _pulse.repeat(reverse: true);
     }
+  }
+
+  @override
+  void didChangeReducedMotion() => _syncPulse();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    _syncPulse();
     final position = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
     if (_pageScroll != position) {
       _pageScroll?.removeListener(_onPageScroll);
@@ -91,6 +108,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
   void didUpdateWidget(covariant JourneyTimeline oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncEntryFocus();
+    _syncPulse();
     if (_selected != null && _selected! >= widget.entries.length) _close();
   }
 
@@ -176,14 +194,14 @@ class _JourneyTimelineState extends State<JourneyTimeline>
     _selectionRevision++;
     _cancelHoverClose();
     if (_selected == null || !mounted) return;
-    // Idempotent while a close is already fading out; Escape can arrive on
-    // two paths at once (global handler and the focused shortcut). The
-    // running fade must survive the duplicate call.
+    // Idempotent while a close is already fading out (an outside tap, page
+    // scroll or back navigation can land during the fade); the running fade
+    // must survive the duplicate call.
     if (_closing) return;
     _exitFade?.cancel();
     // See _hoverNode: swallow the phantom re-entry that follows the fade.
     _hoverMutedUntil = DateTime.now().add(const Duration(milliseconds: 600));
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (reduceMotion) {
       _portal.hide();
       setState(() {
         _selected = null;
@@ -241,14 +259,13 @@ class _JourneyTimelineState extends State<JourneyTimeline>
           .clamp(0.0, math.max(0.0, target.width - _viewportWidth))
           .toDouble();
       await _scroll.animateTo(offset,
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 360),
+          duration:
+              reduceMotion ? Duration.zero : const Duration(milliseconds: 360),
           curve: Curves.easeInOutCubic);
       if (mounted && revision == _selectionRevision) {
         _portal.show();
-        // Land focus on the close button once the panel exists, so Escape
-        // has a live focus path and keyboard users start inside the panel.
+        // Land focus on the close button once the panel exists, so keyboard
+        // users start inside the panel.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _selected != null) {
             _closeFocus.requestFocus();
@@ -263,40 +280,43 @@ class _JourneyTimelineState extends State<JourneyTimeline>
     if (widget.entries.isEmpty) return const SizedBox.shrink();
     final t = AppTheme.of(context);
     final mobile = Responsive.isMobile(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = this.reduceMotion;
     final cardWidth = math.min(320.0, MediaQuery.sizeOf(context).width - 24);
     final duration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 360);
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-      child: PopScope(
-        canPop: _selected == null,
-        onPopInvokedWithResult: (didPop, result) {
-          if (!didPop) _close();
-        },
-        child: OverlayPortal(
-          controller: _portal,
-          overlayChildBuilder: (_) => _overlayCard(cardWidth),
-          child: LayoutBuilder(builder: (context, constraints) {
-            _viewportWidth = constraints.maxWidth;
-            final count = widget.entries.length;
-            final width = math.max(constraints.maxWidth, count * 148.0);
-            final closed = JourneyLayout.closed(width, count, _lastSelected);
-            _target = _selected == null
-                ? closed
-                : JourneyLayout.open(width, count, _selected!, cardWidth);
-            return SizedBox(
-              key: _frame,
-              height: mobile ? 162 : 154,
-              child: NotificationListener<ScrollStartNotification>(
-                onNotification: (notification) {
-                  if (notification.dragDetails != null) _close();
-                  return false;
-                },
-                child: Scrollbar(
-                  controller: _scroll,
-                  // Mobile keeps the curved strip clean: swipe alone navigates.
-                  thumbVisibility: !mobile && width > constraints.maxWidth,
+    return PopScope(
+      canPop: _selected == null,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _close();
+      },
+      child: OverlayPortal(
+        controller: _portal,
+        overlayChildBuilder: (_) => _overlayCard(cardWidth),
+        child: LayoutBuilder(builder: (context, constraints) {
+          _viewportWidth = constraints.maxWidth;
+          final count = widget.entries.length;
+          final width = math.max(constraints.maxWidth, count * 148.0);
+          final closed = JourneyLayout.closed(width, count, _lastSelected);
+          _target = _selected == null
+              ? closed
+              : JourneyLayout.open(width, count, _selected!, cardWidth);
+          final scrollable = width > constraints.maxWidth;
+          return SizedBox(
+            key: _frame,
+            // Desktop and tablet show a scrollbar; the extra band keeps its
+            // thumb below the lower labels instead of across them.
+            height: mobile ? 190 : (scrollable ? 198 : 190),
+            child: NotificationListener<ScrollStartNotification>(
+              onNotification: (notification) {
+                if (notification.dragDetails != null) _close();
+                return false;
+              },
+              child: Scrollbar(
+                controller: _scroll,
+                // Mobile keeps the curved strip clean: swipe alone navigates.
+                thumbVisibility: !mobile && scrollable,
+                child: _edgeFades(
+                  scrollable: scrollable,
                   child: SingleChildScrollView(
                     controller: _scroll,
                     scrollDirection: Axis.horizontal,
@@ -306,7 +326,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                       curve: Curves.easeInOutCubic,
                       builder: (context, layout, _) => SizedBox(
                         width: layout.width,
-                        height: mobile ? 162 : 154,
+                        height: 190,
                         child: Focus(
                           canRequestFocus: false,
                           onKeyEvent: _moveEntryFocus,
@@ -336,7 +356,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                                 left: layout.centers[i] - 68,
                                 top: 0,
                                 width: 136,
-                                height: 150,
+                                height: 190,
                                 child: TimelineNode(
                                   focusNode: _entryFocus[i],
                                   onFocused: () {
@@ -348,7 +368,8 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                                   },
                                   entry: widget.entries[i],
                                   lineY: journeyNodeY(i, count),
-                                  labelAbove: i.isEven,
+                                  labelAbove:
+                                      i.isEven && !widget.entries[i].isCurrent,
                                   selected: _selected == i,
                                   hoverEnabled: !mobile,
                                   glow: reduceMotion ? null : _pulse,
@@ -364,10 +385,45 @@ class _JourneyTimelineState extends State<JourneyTimeline>
                   ),
                 ),
               ),
-            );
-          }),
-        ),
+            ),
+          );
+        }),
       ),
+    );
+  }
+
+  /// Fades whichever strip edge has more journey beyond it, so the cut-off
+  /// node reads as "scroll for more" on touch screens without a scrollbar.
+  Widget _edgeFades({required bool scrollable, required Widget child}) {
+    if (!scrollable) return child;
+    return AnimatedBuilder(
+      animation: _scroll,
+      child: child,
+      builder: (context, child) {
+        final hasClients = _scroll.hasClients;
+        final offset = hasClients ? _scroll.offset : 0.0;
+        final max = hasClients && _scroll.position.hasContentDimensions
+            ? _scroll.position.maxScrollExtent
+            : double.infinity;
+        final fadeLeft = offset > 4;
+        final fadeRight = offset < max - 4;
+        return ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) {
+            final edge = math.min(40.0, bounds.width / 6) / bounds.width;
+            return LinearGradient(
+              colors: [
+                fadeLeft ? Colors.transparent : Colors.white,
+                Colors.white,
+                Colors.white,
+                fadeRight ? Colors.transparent : Colors.white,
+              ],
+              stops: [0, edge, 1 - edge, 1],
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
     );
   }
 
@@ -376,7 +432,7 @@ class _JourneyTimelineState extends State<JourneyTimeline>
       return const SizedBox.shrink();
     }
     final size = MediaQuery.sizeOf(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = this.reduceMotion;
     final safeTop =
         math.min(MediaQuery.paddingOf(context).top + 88, size.height * .2);
     final height = math.min(300.0, math.max(80.0, size.height - safeTop - 24));

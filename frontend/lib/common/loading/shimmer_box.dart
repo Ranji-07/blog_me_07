@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:portfolio/core/app_theme.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 
 class ShimmerBox extends StatefulWidget {
   final double width;
@@ -26,7 +27,7 @@ class ShimmerBox extends StatefulWidget {
 }
 
 class _ShimmerBoxState extends State<ShimmerBox>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ReducedMotionState {
   AnimationController? _ownController;
 
   @override
@@ -43,9 +44,16 @@ class _ShimmerBoxState extends State<ShimmerBox>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didChangeReducedMotion() => _syncAnimation();
+
+  void _syncAnimation() {
     final controller = _ownController;
     if (controller == null) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (reduceMotion) {
       controller.stop();
     } else if (!controller.isAnimating) {
       controller.repeat();

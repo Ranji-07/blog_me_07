@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/models/technology.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 import 'technology_icon.dart';
 
 /// One calm line of every skill name, separated by middle dots, that drifts
@@ -24,7 +25,7 @@ class SkillsSummaryLine extends StatefulWidget {
 }
 
 class _SkillsSummaryLineState extends State<SkillsSummaryLine>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ReducedMotionState {
   late final _motion =
       AnimationController(vsync: this, duration: const Duration(seconds: 34));
   final GlobalKey _cycleKey = GlobalKey();
@@ -50,7 +51,7 @@ class _SkillsSummaryLineState extends State<SkillsSummaryLine>
         _focused ||
         _touches > 0 ||
         !_overflowing ||
-        MediaQuery.disableAnimationsOf(context)) {
+        reduceMotion) {
       _motion.stop();
     } else if (!_motion.isAnimating) {
       _motion.repeat();
@@ -63,6 +64,9 @@ class _SkillsSummaryLineState extends State<SkillsSummaryLine>
     _measure();
     _sync();
   }
+
+  @override
+  void didChangeReducedMotion() => _sync();
 
   void _measure() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,7 +97,7 @@ class _SkillsSummaryLineState extends State<SkillsSummaryLine>
 
     Widget line = LayoutBuilder(builder: (context, constraints) {
       _availableWidth = constraints.maxWidth;
-      if (!_overflowing || MediaQuery.disableAnimationsOf(context)) {
+      if (!_overflowing || reduceMotion) {
         return SingleChildScrollView(
             scrollDirection: Axis.horizontal, child: text);
       }

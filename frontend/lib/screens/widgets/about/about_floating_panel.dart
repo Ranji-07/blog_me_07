@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:portfolio/core/app_theme.dart';
+import 'package:portfolio/core/responsive.dart';
 import 'about_panel_controller.dart';
 import 'technology_icon.dart';
 import '../work/projects/project_deck_style.dart';
@@ -80,7 +81,7 @@ Future<void> showAboutPanel({
         final reduced = MediaQuery.disableAnimationsOf(context) ||
             (prefersReducedMotion?.call() ?? false);
         final size = constraints.biggest;
-        final mobile = size.width < 600;
+        final mobile = size.width < Breakpoints.tablet;
         final bottom = 12 + MediaQuery.paddingOf(context).bottom;
         final width = math.min(760.0, size.width - 24);
         final height = math.min(
@@ -182,7 +183,7 @@ class _AboutFloatingPanelState extends State<AboutFloatingPanel> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    final mobile = MediaQuery.sizeOf(context).width < 600;
+    final mobile = Responsive.isMobile(context);
     // The biography reading area is chrome-free at every size, matching the
     // mobile skills inventory: only the content shows over the blurred page.
     // Desktop keeps the framed terminal look.

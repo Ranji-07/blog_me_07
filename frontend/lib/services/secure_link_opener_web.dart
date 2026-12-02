@@ -1,8 +1,13 @@
-// ignore_for_file: avoid_web_libraries_in_flutter, deprecated_member_use
+import 'package:flutter/foundation.dart';
+import 'package:web/web.dart' as web;
 
-import 'dart:html' as html;
+import 'link_scheme_policy.dart';
 
 Future<bool> openSecureExternalLink(String url) async {
-  html.window.open(url, '_blank', 'noopener,noreferrer');
+  if (!isAllowedExternalLink(url)) {
+    if (kDebugMode) debugPrint('Refused to open link with scheme: $url');
+    return false;
+  }
+  web.window.open(url, '_blank', 'noopener,noreferrer');
   return true;
 }

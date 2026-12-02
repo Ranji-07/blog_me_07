@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:portfolio/common/layout/contact_layout.dart';
 import 'package:portfolio/core/app_theme.dart';
 import 'package:portfolio/core/responsive.dart';
+import 'package:portfolio/services/about_motion_preference.dart';
 import 'shimmer_box.dart';
 
 /// Owns one shared shimmer sweep for a whole section so every placeholder box
@@ -17,7 +18,7 @@ class SectionSkeleton extends StatefulWidget {
 }
 
 class _SectionSkeletonState extends State<SectionSkeleton>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ReducedMotionState {
   late final AnimationController _shimmer = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
@@ -26,7 +27,14 @@ class _SectionSkeletonState extends State<SectionSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    _syncShimmer();
+  }
+
+  @override
+  void didChangeReducedMotion() => _syncShimmer();
+
+  void _syncShimmer() {
+    if (reduceMotion) {
       _shimmer.stop();
     } else if (!_shimmer.isAnimating) {
       _shimmer.repeat();
@@ -53,7 +61,7 @@ class AboutSectionSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionSkeleton(
       builder: (context, shimmer) {
-        final narrow = MediaQuery.sizeOf(context).width < 600;
+        final narrow = Responsive.isMobile(context);
         final terminalHeight =
             (MediaQuery.sizeOf(context).height - 200).clamp(420.0, 720.0);
         return Padding(
@@ -79,7 +87,7 @@ class AboutSectionSkeleton extends StatelessWidget {
                 ],
               );
             }
-            final mobile = constraints.maxWidth < 600;
+            final mobile = constraints.maxWidth < Breakpoints.tablet;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

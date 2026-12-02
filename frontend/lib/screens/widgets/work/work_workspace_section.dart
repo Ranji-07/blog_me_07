@@ -49,6 +49,9 @@ class WorkWorkspaceSection extends StatelessWidget {
           projects: projects,
           onSheetVisibilityChanged: onProjectSheetVisibilityChanged);
     }
+    if (blogEntries.isEmpty) {
+      return _ProjectsTerminal(projects: projects);
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final split = constraints.maxWidth >= 880;
@@ -368,11 +371,12 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
       : project.description;
   return showDialog<void>(
     context: context,
+    barrierColor: Colors.black.withValues(alpha: .72),
     builder: (dialogContext) => EscapeDismiss(
       child: Dialog(
         // Shares the deck's surface system so the desktop dialog matches the
         // mobile detail sheet.
-        backgroundColor: ProjectDeckStyle.surface,
+        backgroundColor: ProjectDeckStyle.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: ProjectDeckStyle.hairline),
@@ -385,29 +389,47 @@ Future<void> _showProjectDetails(BuildContext context, Project project) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Column(
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Semantics(
-                      namesRoute: true,
-                      header: true,
-                      child: Text(project.title,
-                          style: ProjectDeckStyle.heading(size: 20)),
-                    ),
-                    if (project.period.isNotEmpty ||
-                        project.association.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          [
-                            if (project.period.isNotEmpty) project.period,
-                            if (project.association.isNotEmpty)
-                              project.association,
-                          ].join('  ·  '),
-                          style: ProjectDeckStyle.mono(size: 11),
-                        ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Semantics(
+                            namesRoute: true,
+                            header: true,
+                            child: Text(project.title,
+                                style: ProjectDeckStyle.heading(size: 20)),
+                          ),
+                          if (project.period.isNotEmpty ||
+                              project.association.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                [
+                                  if (project.period.isNotEmpty)
+                                    project.period,
+                                  if (project.association.isNotEmpty)
+                                    project.association,
+                                ].join('  ·  '),
+                                style: ProjectDeckStyle.mono(size: 11),
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      tooltip: 'Close project details',
+                      iconSize: 22,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        foregroundColor: ProjectDeckStyle.text,
+                      ),
+                      icon: const Icon(Icons.close),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
