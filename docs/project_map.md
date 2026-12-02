@@ -10,7 +10,7 @@ A rough map of the portfolio, so you don't need to reread every file and screen 
 | Part | Path | What it does | Runs where |
 |---|---|---|---|
 | Public site | `frontend/` | Flutter web, one long scrolling page. Content comes from `frontend/config/portfolio.json` (bundled, no backend calls). | GitHub Pages `https://ranji-07.github.io/blog_me_07/` (base href `/blog_me_07/`) |
-| Showcase page | `frontend/web/showcase/aws-eks-cicd/index.html` | Plain HTML/CSS/JS case study. 16 screenshots in auto-scroll strips + lightbox. | Same Pages site, `/showcase/aws-eks-cicd/` |
+| Showcase page | `frontend/web/showcase/aws-eks-cicd/index.html` | Plain HTML/CSS/JS case study. 16 screenshots in auto-scroll strips + lightbox. Figure images use `width: 100%; height: auto; object-fit: contain` to preserve the full source aspect ratio. | Same Pages site, `/showcase/aws-eks-cicd/` |
 | Backend | `backend/` | FastAPI CMS, admin, email outbox, analytics. **Not used by the public site.** | Local only (`start-local.bat`, port 8000) |
 | Deploy | `.github/workflows/deploy-static.yml` | On push to `main` (frontend changes): `flutter pub get`, `analyze`, `test`, build, copy `index.html` to `404.html`, deploy. Flutter pinned to 3.35.4, pub cache on. | GitHub Actions |
 | Notes | `plan.md` (gitignored), `docs/PROJECT_STATUS.md`, `docs/testing/*`, `test_discussion.md` | Task list, status, test reports | n/a |
@@ -84,8 +84,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 ## 5. Open issues (short index; full detail in `test_discussion.md`)
 
-3. Showcase `figure img` needs `height: auto` (UI-03).
-4. Section nav is off, so the Resume button can't be reached after the hero (UX-02).
+1. Section nav is off, so the Resume button can't be reached after the hero (UX-02).
 
 Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_config_test.dart`), the workflow now runs analyze + test on pinned Flutter 3.35.4 and ships `404.html`, heavy hero/keyboard PNGs converted to JPEG, the avatar was renamed to `profile_avatar.jpg`, the favicon is small, plus `og-cover.jpg`, `robots.txt`, `sitemap.xml`, `LICENSE` (all rights reserved), `.gitattributes`, and `backend/tests/__init__.py`.
 
@@ -94,5 +93,7 @@ Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_con
 Resolved on 2026-12-02: Core stack tooltip (UI-01 / UX-01) now sizes to its text with a 160px cap. Desktop hover and keyboard screenshots show Python and Scala chips with About and skills content visible. Mobile retains its existing honeycomb.
 
 Resolved on 2026-12-02: Brand backing and Home action (UI-02 / UX-03). Read screenshots at 1440x900 and 390x844 with content behind the name; background text is obscured. Real mouse clicks returned to the hero with Explore Portfolio visible. Section-navigation/Resume access (UX-02) remains open.
+
+Resolved on 2026-12-02: Showcase screenshot crop (UI-03). Removed the forced crop, added `height: auto`, and used `object-fit: contain`. All 16 originals loaded and matched their natural aspect ratio at 1440x900 and 390x844; read screenshots show full-width tiles and captions. Verification artifacts are local in `frontend/.dart_tool/launch-fixes-review/`. `flutter analyze`: 0 issues; `flutter test`: 3 passed; one release build succeeded (existing Wasm/Cupertino font warnings). Desktop tooltip hover/focus and both-size brand clicks were checked in headless Chrome; real-device touch and exhaustive per-icon hover were not checked.
 
 Last updated: 2026-12-02 (launch-blocker fixes).
