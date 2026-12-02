@@ -35,7 +35,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 | Piece | File | Notes |
 |---|---|---|
 | Top-left name "Ranjith V P" | `_BrandMark` in `core/app_shell.dart` | Shown after the hero. Clipped dark backing (94% opacity) with 12px backdrop blur. Click returns to the hero through `_scrollTo`; tooltip says "Back to Home". |
-| Section nav bars (desktop/mobile) | `core/floating_section_nav.dart` | About, Work, Contact, and Resume appear after the hero. Desktop uses text links. Mobile uses labelled icons with 44px buttons at widths up to 340px. |
+| Section nav bars (desktop/mobile) | `core/floating_section_nav.dart` | Top navigation is disabled. UX-02 is open while an alternative is planned. |
 | Resume dialog | `screens/resume_dialog.dart` (729 lines) | Paper animation, Share/Download. Share copies the absolute GitHub Pages URL for the bundled PDF. PDF source is `assets/V_P_Ranjith_resume.pdf`. |
 | Project detail dialog | `widgets/work/projects/project_detail_sheet.dart` | Page behind gets blur via `_projectSheetOpen` in app_shell. |
 | Escape closes overlays | `main.dart` `_RootEscape`, `common/widgets/escape_dismiss.dart`, journey_timeline key handler | Three handlers (CODE-06). |
@@ -84,7 +84,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 ## 5. Open issues (short index; full detail in `test_discussion.md`)
 
-See `test_discussion.md` for the remaining findings.
+1. Plan a way to jump between sections and reach Resume throughout the page (UX-02).
 
 Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_config_test.dart`), the workflow now runs analyze + test on pinned Flutter 3.35.4 and ships `404.html`, heavy hero/keyboard PNGs converted to JPEG, the avatar was renamed to `profile_avatar.jpg`, the favicon is small, plus `og-cover.jpg`, `robots.txt`, `sitemap.xml`, `LICENSE` (all rights reserved), `.gitattributes`, and `backend/tests/__init__.py`.
 
@@ -96,6 +96,6 @@ Resolved on 2026-12-02: Brand backing and Home action (UI-02 / UX-03). Read scre
 
 Resolved on 2026-12-02: Showcase screenshot crop (UI-03). Removed the forced crop, added `height: auto`, and used `object-fit: contain`. All 16 originals loaded and matched their natural aspect ratio at 1440x900 and 390x844; read screenshots show full-width tiles and captions. Verification artifacts are local in `frontend/.dart_tool/launch-fixes-review/`. `flutter analyze`: 0 issues; `flutter test`: 3 passed; one release build succeeded (existing Wasm/Cupertino font warnings). Desktop tooltip hover/focus and both-size brand clicks were checked in headless Chrome; real-device touch and exhaustive per-icon hover were not checked.
 
-Resolved on 2026-12-02: Section shortcuts and Resume access restored (UX-02), project rows labelled "details" (UX-04), and Resume Share copies the public PDF URL (UX-10).
+Resolved on 2026-12-02: Project rows labelled "details" (UX-04) and Resume Share copies the public PDF URL (UX-10).
 
-Last updated: 2026-12-02 (navigation, project labels, and Resume sharing).
+Last updated: 2026-12-02 (top navigation reverted and UX-02 reopened).

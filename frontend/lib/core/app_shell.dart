@@ -214,6 +214,9 @@ class _AppShellState extends State<AppShell> {
               label: brandLabel,
               onPressed: () => _scrollTo(PortfolioSection.landing),
             ),
+          // Section jump links are retired (see floating_section_nav.dart):
+          // the page scrolls as one flow. The branches stay wired so flipping
+          // kSectionNavEnabled restores both bars instantly.
           if (kSectionNavEnabled && showNavigation && !isMobile)
             FloatingTopNav(
               current: _current,
