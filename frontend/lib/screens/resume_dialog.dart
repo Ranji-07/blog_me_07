@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use, avoid_web_libraries_in_flutter
 
 import 'dart:html' as html;
-import 'dart:js_util' as js_util;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +13,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 class ResumePreviewDialog extends StatelessWidget {
   static const String _resumeAssetPath = 'assets/assets/V_P_Ranjith_resume.pdf';
+  static const _publicResumeUrl =
+      'https://ranji-07.github.io/blog_me_07/$_resumeAssetPath';
   static final Uri _resumeAssetUri = Uri.parse(_resumeAssetPath);
   final ResumeContent content;
   final VoidCallback? onActionComplete;
@@ -71,29 +72,20 @@ class ResumePreviewDialog extends StatelessWidget {
   }
 
   Future<void> _shareResume(BuildContext context) async {
-    final shared = await _shareResumeWeb(
-      title: 'Resume',
-      text: 'Portfolio resume preview',
-      url: _resumeAssetPath,
-    );
-
-    if (shared) {
-      onActionComplete?.call();
+    try {
+      await Clipboard.setData(const ClipboardData(text: _publicResumeUrl));
+    } on PlatformException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to copy resume link')),
+        );
+      }
       return;
     }
-
-    await Clipboard.setData(
-      const ClipboardData(
-        text:
-            'Resume preview: open assets/assets/V_P_Ranjith_resume.pdf from the portfolio app.',
-      ),
-    );
     onActionComplete?.call();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text('Share popup unavailable, copied resume link instead')),
+        const SnackBar(content: Text('Resume link copied')),
       );
     }
   }
@@ -139,37 +131,6 @@ class ResumePreviewDialog extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to save resume PDF')),
       );
-    }
-  }
-
-  Future<bool> _shareResumeWeb({
-    required String title,
-    required String text,
-    required String url,
-  }) async {
-    final navigator = html.window.navigator;
-    final share = js_util.getProperty<Object?>(navigator, 'share');
-    if (share == null) {
-      return false;
-    }
-
-    try {
-      await js_util.promiseToFuture<void>(
-        js_util.callMethod<Object?>(
-          navigator,
-          'share',
-          [
-            {
-              'title': title,
-              'text': text,
-              'url': url,
-            },
-          ],
-        ) as Object,
-      );
-      return true;
-    } catch (_) {
-      return false;
     }
   }
 
@@ -464,39 +425,42 @@ class _ResumeActionButtonState extends State<_ResumeActionButton> {
             },
           ),
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            color: t.button,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            // Transparent until focused, so the pill keeps its silhouette.
-            border: Border.all(
-              color: _focused ? Colors.white : Colors.transparent,
-              width: 1.6,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 10,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                widget.icon,
-                size: 16,
-                color: Colors.black,
+            decoration: BoxDecoration(
+              color: t.button,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              // Transparent until focused, so the pill keeps its silhouette.
+              border: Border.all(
+                color: _focused ? Colors.white : Colors.transparent,
+                width: 1.6,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                widget.label,
-                style: t.label.copyWith(
-                  fontSize: 13,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  widget.icon,
+                  size: 16,
                   color: Colors.black,
-                  fontWeight: FontWeight.w700,
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  widget.label,
+                  style: t.label.copyWith(
+                    fontSize: 13,
+                    color: Colors.black,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -671,7 +635,7 @@ class _ResumePage extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Share opens the browser share sheet when supported. Download saves the PDF using the browser default download location.',
+          'Share copies the public PDF link. Download saves the PDF using the browser default download location.',
           style: TextStyle(
             fontSize: 11,
             color: bodyColor,

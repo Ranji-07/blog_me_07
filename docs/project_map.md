@@ -27,7 +27,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 |---|---|---|---|---|
 | 1 | **Landing / hero**: photo, name, typing role, Explore / View Projects, Resume | `screens/landing_page.dart` (1141 lines, the biggest) | `_HeroBackground`, `_TypewriterCursor`, `_IdentityBlock`, `_LandingResumeButton`, `_LandingButton`, `_LandingSkeleton`; social icons `common/social/social_links.dart` | `about` (name, roles, portrait_url, hero_background_asset = `assets/hero_portrait.jpg`, resume) |
 | 2 | **About**: intro + Read more, Core stack, skills | `screens/about_page.dart` | Read more panel `widgets/about/about_floating_panel.dart` + `about_panel_controller.dart`; Core stack desktop icon grid `widgets/about/core_stack_icons.dart` (hover/focus name chips, max 160px, overlay constraints released); honeycomb `core_stack_honeycomb.dart`; skills `skills_terminal.dart`, `skills_card_stack.dart` (mobile), `skills_summary_line.dart`; icons `technology_icon.dart` (SVGs in `assets/images/technologies/`) | `about.about_me`, `about.skill_categories` |
-| 3 | **Journey + Work**: timeline, then Projects / Blog terminals | `screens/journey_page.dart` | Timeline: `widgets/work/work_timeline_section.dart` → `widgets/journey_timeline.dart` + `widgets/journey/` (`journey_layout.dart` math, `timeline_painter.dart` dotted line, `timeline_node.dart` icons/labels/hover, `floating_detail_card.dart` glass card). Work: `widgets/work/work_workspace_section.dart` (terminals, `_ProjectRow` "source ↗"), `widgets/work/projects/` (`projects_deck.dart`, `project_detail_sheet.dart`, `project_artwork.dart`, `project_deck_style.dart`) | `journey.events`, `projects.projects`, `blog.entries` |
+| 3 | **Journey + Work**: timeline, then Projects / Blog terminals | `screens/journey_page.dart` | Timeline: `widgets/work/work_timeline_section.dart` → `widgets/journey_timeline.dart` + `widgets/journey/` (`journey_layout.dart` math, `timeline_painter.dart` dotted line, `timeline_node.dart` icons/labels/hover, `floating_detail_card.dart` glass card). Work: `widgets/work/work_workspace_section.dart` (terminals, `_ProjectRow` "details" opens project details), `widgets/work/projects/` (`projects_deck.dart`, `project_detail_sheet.dart`, `project_artwork.dart`, `project_deck_style.dart`) | `journey.events`, `projects.projects`, `blog.entries` |
 | 4 | **Contact**: copy, Open to Work, social, resume | `screens/contact_page.dart` | `common/layout/contact_layout.dart` (shared geometry), `_ContactKeyboard`, `_StatusResume` | `contact` |
 
 **Floating / overlay pieces**
@@ -35,8 +35,8 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 | Piece | File | Notes |
 |---|---|---|
 | Top-left name "Ranjith V P" | `_BrandMark` in `core/app_shell.dart` | Shown after the hero. Clipped dark backing (94% opacity) with 12px backdrop blur. Click returns to the hero through `_scrollTo`; tooltip says "Back to Home". |
-| Section nav bars (desktop/mobile) | `core/floating_section_nav.dart` | **Turned off**: `kSectionNavEnabled = false`. |
-| Resume dialog | `screens/resume_dialog.dart` (729 lines) | Paper animation, Share/Download. PDF `assets/V_P_Ranjith_resume.pdf`. |
+| Section nav bars (desktop/mobile) | `core/floating_section_nav.dart` | About, Work, Contact, and Resume appear after the hero. Desktop uses text links. Mobile uses labelled icons with 44px buttons at widths up to 340px. |
+| Resume dialog | `screens/resume_dialog.dart` (729 lines) | Paper animation, Share/Download. Share copies the absolute GitHub Pages URL for the bundled PDF. PDF source is `assets/V_P_Ranjith_resume.pdf`. |
 | Project detail dialog | `widgets/work/projects/project_detail_sheet.dart` | Page behind gets blur via `_projectSheetOpen` in app_shell. |
 | Escape closes overlays | `main.dart` `_RootEscape`, `common/widgets/escape_dismiss.dart`, journey_timeline key handler | Three handlers (CODE-06). |
 | Loading / error | `common/loading/section_skeletons.dart`, `shimmer_box.dart`, `common/widgets/section_load_error.dart` | Each section shows shimmer, then "Try again" on failure. |
@@ -84,7 +84,7 @@ The whole site is `AppShell` (`frontend/lib/core/app_shell.dart`): one `SingleCh
 
 ## 5. Open issues (short index; full detail in `test_discussion.md`)
 
-1. Section nav is off, so the Resume button can't be reached after the hero (UX-02).
+See `test_discussion.md` for the remaining findings.
 
 Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_config_test.dart`), the workflow now runs analyze + test on pinned Flutter 3.35.4 and ships `404.html`, heavy hero/keyboard PNGs converted to JPEG, the avatar was renamed to `profile_avatar.jpg`, the favicon is small, plus `og-cover.jpg`, `robots.txt`, `sitemap.xml`, `LICENSE` (all rights reserved), `.gitattributes`, and `backend/tests/__init__.py`.
 
@@ -92,8 +92,10 @@ Resolved on 2026-12-01: frontend smoke tests added (`frontend/test/portfolio_con
 
 Resolved on 2026-12-02: Core stack tooltip (UI-01 / UX-01) now sizes to its text with a 160px cap. Desktop hover and keyboard screenshots show Python and Scala chips with About and skills content visible. Mobile retains its existing honeycomb.
 
-Resolved on 2026-12-02: Brand backing and Home action (UI-02 / UX-03). Read screenshots at 1440x900 and 390x844 with content behind the name; background text is obscured. Real mouse clicks returned to the hero with Explore Portfolio visible. Section-navigation/Resume access (UX-02) remains open.
+Resolved on 2026-12-02: Brand backing and Home action (UI-02 / UX-03). Read screenshots at 1440x900 and 390x844 with content behind the name; background text is obscured. Real mouse clicks returned to the hero with Explore Portfolio visible.
 
 Resolved on 2026-12-02: Showcase screenshot crop (UI-03). Removed the forced crop, added `height: auto`, and used `object-fit: contain`. All 16 originals loaded and matched their natural aspect ratio at 1440x900 and 390x844; read screenshots show full-width tiles and captions. Verification artifacts are local in `frontend/.dart_tool/launch-fixes-review/`. `flutter analyze`: 0 issues; `flutter test`: 3 passed; one release build succeeded (existing Wasm/Cupertino font warnings). Desktop tooltip hover/focus and both-size brand clicks were checked in headless Chrome; real-device touch and exhaustive per-icon hover were not checked.
 
-Last updated: 2026-12-02 (launch-blocker fixes).
+Resolved on 2026-12-02: Section shortcuts and Resume access restored (UX-02), project rows labelled "details" (UX-04), and Resume Share copies the public PDF URL (UX-10).
+
+Last updated: 2026-12-02 (navigation, project labels, and Resume sharing).
