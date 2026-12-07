@@ -113,7 +113,8 @@ Verification artifacts live in `.tmp/qa/reviews/<review-name>/` (gitignored). Th
 - 2026-12-02, CODE-05–08/10–16/19 and UX-15: tolerant models + tests, route-aware journey Escape, conditional pulse, painter equality, absolute OG image, dead-code/admin separation, shared breakpoints, file splits, `package:web`, safe link schemes, compatible package updates, consistent reduced-motion helpers.
 - 2026-12-02, CODE-17: production docs disabled, metrics admin-protected, SVG upload/CSP hardening, placeholder email in backend README. Backend: 24 tests pass.
 - 2026-12-02: all four paper clips integrated with the real resume. Open/share/download/close and outside/Escape dismissal were browser-checked; Share stays open, Download produced the PDF, reduced motion bypasses clips in code.
+- 2026-12-07: removed the accidentally committed nested `portfolio/` generated files and ignored that directory. No other tracked build/cache/log/database artifacts were found.
 
 ---
 
-Last updated: 2026-12-02 (project artwork, content and visual fixes, resume clips, code/backend hardening).
+Last updated: 2026-12-07 (nested generated-file cleanup).

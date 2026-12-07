@@ -20,6 +20,9 @@ frontend/build/
 frontend/*.log
 frontendref
 
+# Accidental nested Flutter project copy
+portfolio/
+
 # Editor / OS
 .idea/
 .factory/
